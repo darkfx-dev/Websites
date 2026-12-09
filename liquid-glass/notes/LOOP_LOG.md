@@ -150,3 +150,8 @@ Script: `node tools/pill.mjs <iter> desktop|phone`.
 - Measurements with the rebuilt meter: brightened share 0.3 / 33.9 / 59.2 % at 25 / 50 / 75 % cover (calibration: uncovered 0.37, covered 0.85).
 - Defect: **major** the covered label is drawn *under* the thumb's shading, and the rim's inner shadow, fill and tint flatten its contrast exactly where a partial cover sits, so a 25 % cover barely brightens.
 - Action: covered labels are drawn on top of the thumb (as a segmented control puts its text above the thumb), clipped to its exact shape with the rim ripple; the resting copy is hidden under the thumb so it cannot ghost through the glass.
+
+### Selector on phone (390 × 844 @3, touch)
+- Measurements (`captures/selector/iter4/measure-phone.json`): error vs overlap at 25 / 50 / 75 %: ink −3.5 / +3.7 / +3.5, pixels −3.4 / +2.7 / +1.4, normalised **−5.2** / +1.2 / +1.7 points · anticipation 0.1 → 1.9 % up to contact, 1.6 at contact, 2.7 one px in, no jump · touch drag holds one event (12 px) behind the finger · travel stretch +11.7 % / −5.8 % · palette 0 bad · reduced motion 120 ms tween.
+- Open defect: **minor** the normalised share at 25 % on phone is 0.2 points past the line; raw ink and pixel shares are inside it. The remaining bias is the rim ripple pulling the outer sliver's ink inward; removing the ripple would pass it and remove the label's bend, so it stays.
+- Result: **PASS** on ink and pixel shares and every other check; normalised share marginal at 25 %. Iterations used: 4 of 6.

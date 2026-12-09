@@ -267,7 +267,7 @@ export function mountPill(stageEl: HTMLElement): { stage: Stage; part: PillPart 
     part.pointerX = x;
     part.vt.reset();
     part.vt.add(clock.eventNow(), x, 0);
-    part.lift.to(1, FEEL.snappy);
+    part.lift.to(1, FEEL.quick);
     if (Math.abs(x - part.pos.x) <= part.thumbW / 2) {
       part.dragging = true;
       part.grab = x - part.pos.x;

@@ -1,0 +1,415 @@
+{
+  "geo": {
+    "track": {
+      "x": 450,
+      "y": 183,
+      "w": 220,
+      "h": 56
+    },
+    "ends": [
+      507.5,
+      612.5
+    ],
+    "tw": 105,
+    "th": 46
+  },
+  "rest": {
+    "shape": {
+      "x": 507.5,
+      "y": 211,
+      "w": 105,
+      "h": 46,
+      "rim": 11,
+      "depth": 12,
+      "mag": 1.04
+    },
+    "bending": {
+      "rimShiftMax": 9.9,
+      "rimShiftAt2px": 4.34,
+      "middleWarpMax": 0.04
+    },
+    "rainbow": {
+      "geomRim": 1.13,
+      "geomMiddle": 0,
+      "bandRim": 0,
+      "bandMiddle": 0,
+      "bands": 0
+    },
+    "halo": {
+      "maxBrighten": 0,
+      "maxDarken": 9.72
+    },
+    "highlight": {
+      "lit": 112.12,
+      "opposite": 79.61
+    }
+  },
+  "palette": {
+    "bad": 0,
+    "total": 466656,
+    "worst": null
+  },
+  "endYes": {
+    "added": [
+      15.6,
+      47.9,
+      23.7
+    ],
+    "hue": 135.1,
+    "greenHue": 134.9,
+    "blueHue": 210.1,
+    "tint": [
+      0.188,
+      0.82,
+      0.345
+    ]
+  },
+  "endNo": {
+    "added": [
+      9.3,
+      33.8,
+      58.5
+    ],
+    "hue": 210.2,
+    "greenHue": 134.9,
+    "blueHue": 210.1,
+    "tint": [
+      0.039,
+      0.518,
+      1
+    ]
+  },
+  "mid": {
+    "added": [
+      12.5,
+      40.8,
+      41.1
+    ],
+    "hue": 180.6,
+    "greenHue": 134.9,
+    "blueHue": 210.1,
+    "tint": [
+      0.114,
+      0.669,
+      0.673
+    ]
+  },
+  "overlap": {
+    "0": {
+      "trueOverlap": 0,
+      "bright": 0,
+      "err": 0,
+      "ratio": 0.3696118472679422,
+      "t": 0
+    },
+    "1": {
+      "trueOverlap": 87.1,
+      "bright": 44.4,
+      "err": -42.7,
+      "ratio": 0.7800628343811616,
+      "t": 0.8709287380732724,
+      "share": 87.1,
+      "errShare": 0
+    },
+    "0.25": {
+      "trueOverlap": 25,
+      "bright": 9,
+      "err": -16,
+      "ratio": 0.452959654085377,
+      "t": 0.25019011419822823,
+      "share": 17.7,
+      "errShare": -7.3
+    },
+    "0.5": {
+      "trueOverlap": 50,
+      "bright": 19.6,
+      "err": -30.4,
+      "ratio": 0.5688458104434881,
+      "t": 0.5000874103352075,
+      "share": 42.3,
+      "errShare": -7.7
+    },
+    "0.75": {
+      "trueOverlap": 75,
+      "bright": 33.4,
+      "err": -41.6,
+      "ratio": 0.6800898744437797,
+      "t": 0.7500822211851931,
+      "share": 65.9,
+      "errShare": -9.1
+    }
+  },
+  "labelRatios": {
+    "uncovered": 0.37,
+    "covered": 0.841
+  },
+  "tapTravel": {
+    "peakStretch": 7.59,
+    "minH": -4,
+    "overshoot": 0.66,
+    "midTint": [
+      0.116,
+      0.673,
+      0.663
+    ],
+    "rollSeries": [
+      0.973,
+      0.905,
+      0.815,
+      0.714,
+      0.612,
+      0.514,
+      0.424,
+      0.343,
+      0.273,
+      0.214,
+      0.164,
+      0.123
+    ]
+  },
+  "afterTap": {
+    "value": 0,
+    "lines": [
+      [
+        "Answer: no",
+        "translate3d(0px, -0.05%, 0px)",
+        null
+      ],
+      [
+        "Answer: yes",
+        "translate3d(0px, -100.05%, 0px)",
+        "true"
+      ]
+    ],
+    "checked": [
+      "false",
+      "true"
+    ]
+  },
+  "press": {
+    "x": 612.53,
+    "w": 120.22,
+    "h": 52.67,
+    "t": 1,
+    "value": 0,
+    "lift": 0.967,
+    "tint": [
+      0.039,
+      0.518,
+      1
+    ],
+    "tintAmt": 0.123,
+    "frost": 0.13,
+    "depth": 21.7,
+    "roll": 0,
+    "lines": [
+      [
+        "Answer: no",
+        "translate3d(0px, 0%, 0px)",
+        null
+      ],
+      [
+        "Answer: yes",
+        "translate3d(0px, -100%, 0px)",
+        "true"
+      ]
+    ],
+    "checked": [
+      "false",
+      "true"
+    ],
+    "focus": "Skip to the controls\n    \n      Refraction Study\n      \n        Glass bench\n        Gallery\n        Reduce transparencySolid\n      \n    \n\n    \n      \n      \n        \n        \n          \n            Bend the\n            light behind\n            every touch.\n          \n          \n            A study in refractive interface material.\n            Move the lens. Press and hold it.\n            Watch the letters curve at the rim.\n            Every control below runs on the same glass.\n          \n        \n        \n        \n        \n      \n\n      \n      \n        \n          01 · Keypad\n          Keys that light from inside.\n          Press a key and the glass lifts and lights. Slide across the grid and the light hands off through a liquid bridge. Hold 0 for plus. Type on your keyboard too.\n        \n        \n          \n          \n            \n              \n            \n            \n              1 \n              2ABC\n              3DEF\n              4GHI\n              5JKL\n              6MNO\n              7PQRS\n              8TUV\n              9WXYZ\n              * \n              0+\n              # \n            \n            \n              \n              Calling…\n              \n            \n          \n        \n      \n\n      \n      \n        \n          02 · Selector\n          Color that follows the glass.\n          Each icon turns blue exactly where the lens covers it, bent by the lens. Tap a section, or drag the lens and scrub the content below.\n        \n        \n          \n          \n            \n              HomeWhere you started. Glass floats above content and never hides it.\n              ExploreContent slides with the lens, not with a timer. Drag slowly and watch it scrub.\n              StudioThe lens stretches when it moves fast and settles with a small overshoot.\n              ContactArrow keys move it, Home and End jump. Screen readers hear a tab list.\n            \n            \n              Home\n              Explore\n              Studio\n              Contact\n              \n            \n          \n        \n      \n\n      \n      \n        \n          03 · Volume\n          A thumb you can see through.\n          The glass thumb bends the fill beneath it. The track swells under your finger, the icon draws its arcs as you cross each third, and the ends pull back like rubber.\n        \n        \n          \n          \n            \n            \n              \n              \n              012345678901234567890123456789\n            \n            \n              \n              \n            \n          \n        \n      \n\n      \n      \n        \n          04 · Checkout\n          Every state is a shape.\n          The button becomes a spinner, the spinner becomes a check, the check becomes a receipt. A demo with fake items: no card fields, no payment, nothing leaves the page. Hold Shift while paying, or flip the switch, to see the failure path.\n        \n        \n          \n          \n            \n              Order summary\n              \n                Glass desk lamp$64.00\n                Prism paperweight$38.00\n                Lens cloth, two pack$26.00\n              \n              Total$128.00\n            \n            Pay $128.00\n            \n            \n            \n              Order\n              RS-20481\n              \n                Glass desk lamp$64.00\n                Prism paperweight$38.00\n                Lens cloth, two pack$26.00\n              \n              Paid$128.00\n              Done\n            \n            Simulate failure\n          \n        \n      \n\n      \n      \n        \n          05 · Choice\n          Green for yes, blue for no.\n          The thumb mixes its tint as it travels. Labels brighten exactly where the glass covers them. A quick flick wins over a slow half-drag.\n        \n        \n          \n          \n            Was this worth holding next to your phone?\n            \n              Yes\n              No\n              \n            \n            Answer: yesAnswer: no\n          \n        \n      \n    \n\n    \n      Refraction Study. One glass system, drawn in WebGL over content the page owns. Original icons and type setting; not affiliated with any platform vendor.\n      Glass bench · Gallery"
+  },
+  "pressedMeasure": {
+    "shape": {
+      "x": 612.53,
+      "y": 211,
+      "w": 120.22,
+      "h": 52.67,
+      "rim": 15.833081612914903,
+      "depth": 21.666163225829806,
+      "mag": 1.1173293058066385
+    },
+    "bending": {
+      "rimShiftMax": 22.08,
+      "rimShiftAt2px": 11.93,
+      "middleWarpMax": 0.04
+    },
+    "rainbow": {
+      "geomRim": 3.51,
+      "geomMiddle": 0,
+      "bandRim": 0,
+      "bandMiddle": 0,
+      "bands": 0
+    },
+    "halo": {
+      "maxBrighten": 0,
+      "maxDarken": 12.3
+    },
+    "highlight": {
+      "lit": 95.99,
+      "opposite": 56.47
+    }
+  },
+  "release": {
+    "liftMin": -0.045,
+    "series": [
+      [
+        16,
+        0.958,
+        120.24,
+        52.52
+      ],
+      [
+        32,
+        0.91,
+        119.6,
+        52.13
+      ],
+      [
+        48,
+        0.837,
+        118.51,
+        51.58
+      ],
+      [
+        64,
+        0.747,
+        117.13,
+        50.94
+      ],
+      [
+        80,
+        0.65,
+        115.6,
+        50.27
+      ],
+      [
+        96,
+        0.551,
+        114.02,
+        49.6
+      ],
+      [
+        112,
+        0.455,
+        112.49,
+        48.95
+      ],
+      [
+        128,
+        0.365,
+        111.05,
+        48.35
+      ],
+      [
+        144,
+        0.284,
+        109.73,
+        47.81
+      ],
+      [
+        160,
+        0.213,
+        108.57,
+        47.34
+      ],
+      [
+        176,
+        0.151,
+        107.57,
+        46.94
+      ],
+      [
+        192,
+        0.1,
+        106.73,
+        46.6
+      ],
+      [
+        208,
+        0.058,
+        106.04,
+        46.33
+      ],
+      [
+        224,
+        0.025,
+        105.49,
+        46.12
+      ],
+      [
+        240,
+        0,
+        105.07,
+        45.96
+      ],
+      [
+        256,
+        -0.018,
+        104.75,
+        45.85
+      ]
+    ]
+  },
+  "slowPastMid": 1,
+  "slowShort": 1,
+  "quickFlick": 0,
+  "keyboard": [
+    [
+      "ArrowRight",
+      0,
+      "false/true",
+      "No"
+    ],
+    [
+      "ArrowLeft",
+      1,
+      "true/false",
+      "Yes"
+    ],
+    [
+      "ArrowRight",
+      0,
+      "false/true",
+      "No"
+    ],
+    [
+      " ",
+      0,
+      "false/true",
+      "No"
+    ]
+  ],
+  "aria": {
+    "group": "radiogroup",
+    "label": "pill-q",
+    "opts": [
+      [
+        "radio",
+        "Yes",
+        "false"
+      ],
+      [
+        "radio",
+        "No",
+        "true"
+      ]
+    ]
+  },
+  "reduced": [
+    [
+      586.3,
+      1
+    ],
+    [
+      612.5,
+      1
+    ],
+    [
+      612.5,
+      1
+    ]
+  ],
+  "reducedTarget": 612.5
+}

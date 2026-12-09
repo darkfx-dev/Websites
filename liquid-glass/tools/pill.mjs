@@ -70,6 +70,10 @@ await page.evaluate(() => {
     const sh = sc.shapes[0];
     const sd = (x, y) => { const hw = sh.w / 2, hh = sh.h / 2, rr = Math.min(sh.r, hw, hh); const qx = Math.abs(x - sh.x) - hw + rr, qy = Math.abs(y - sh.y) - hh + rr; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr; };
     // Mask texture: rebuild from the label (same call the part makes).
+    // The thumb's shadow darkens the uncovered label beside it; that is not "brightening", so the
+    // label light is read with the shadow off.
+    const shadow = sc.shapes[0].shadow;
+    sc.shapes[0].shadow = 0;
     const on = sc.read({ glass: true });
     const off = sc.read({ glass: false });
     const keep = sc.texSrc[1];
@@ -78,6 +82,7 @@ await page.evaluate(() => {
     sc.setTexture(1, blankC);
     const blank = sc.read({ glass: true });
     sc.setTexture(1, keep);
+    sc.shapes[0].shadow = shadow;
     sc.invalidate();
     let tot = 0, inside = 0, ink = 0, bright = 0, rs = 0;
     for (let j = Math.floor(ry * on.dpr); j < Math.ceil((ry + rh) * on.dpr); j++) for (let i = Math.floor(rx * on.dpr); i < Math.ceil((rx + rw) * on.dpr); i++) {
