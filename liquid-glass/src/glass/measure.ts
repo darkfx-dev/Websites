@@ -46,7 +46,7 @@ export interface BendReport {
 }
 
 /** Geometric bending + dispersion from the debug coordinate passes. */
-export function measureBend(scene: GlassScene, s: Shape): BendReport {
+export function measureBend(scene: GlassScene, s: Shape, others: Shape[] = []): BendReport {
   const fx = decode(scene.read({ debug: 1 }));
   const fy = decode(scene.read({ debug: 2 }));
   const fr = decode(scene.read({ debug: 3 }));
@@ -71,6 +71,7 @@ export function measureBend(scene: GlassScene, s: Shape): BendReport {
       const d = sdRoundBox(px, py, s);
       const t = -d;
       if (t < 1 / dpr) continue; // skip AA boundary pixel
+      if (others.some((o) => sdRoundBox(px, py, o) < 3)) continue; // another shape draws here
       const dx = fx[k] - px;
       const dy = fy[k] - py;
       const shift = Math.hypot(dx, dy);
@@ -105,7 +106,7 @@ export function measureBend(scene: GlassScene, s: Shape): BendReport {
  * high-contrast edge produces, along scanlines, inside the rim vs in the middle. A band pixel has
  * |R - B| > 48 (out of 255). Width = run length in CSS px; reported as the 90th percentile.
  */
-export function measureFringeImage(on: Img, s: Shape, rows: number[], cols: number[] = []): { rim: number; middle: number; samples: number } {
+export function measureFringeImage(on: Img, s: Shape, rows: number[], cols: number[] = [], ref?: Img): { rim: number; middle: number; samples: number } {
   const rim = Math.min(s.rim, s.r, s.w / 2, s.h / 2);
   const dpr = on.dpr;
   const rimRuns: number[] = [];
@@ -125,7 +126,10 @@ export function measureFringeImage(on: Img, s: Shape, rows: number[], cols: numb
       const px = horizontal ? v : fixed;
       const py = horizontal ? fixed : v;
       const t = -sdRoundBox(px, py, s);
-      const col = t > 0.75 && Math.abs(on.data[k] - on.data[k + 2]) > 48;
+      // With a no-dispersion reference, only colour the split itself adds counts, so a blue
+      // backdrop seen through the glass is not mistaken for a rainbow band.
+      const split = ref ? (on.data[k] - on.data[k + 2]) - (ref.data[k] - ref.data[k + 2]) : on.data[k] - on.data[k + 2];
+      const col = t > 0.75 && Math.abs(split) > 48;
       if (col) {
         if (run === 0) {
           const gx = sdRoundBox(px + 0.5, py, s) - sdRoundBox(px - 0.5, py, s);
@@ -152,7 +156,7 @@ export function measureFringeImage(on: Img, s: Shape, rows: number[], cols: numb
 }
 
 /** Brightening outside the boundary that is not there without glass = halo / ghost edge. */
-export function measureHalo(on: Img, off: Img, s: Shape): { maxBrighten: number; maxDarken: number } {
+export function measureHalo(on: Img, off: Img, s: Shape, others: Shape[] = []): { maxBrighten: number; maxDarken: number } {
   let maxB = 0;
   let maxD = 0;
   for (let j = 0; j < on.h; j++) {
@@ -161,6 +165,8 @@ export function measureHalo(on: Img, off: Img, s: Shape): { maxBrighten: number;
       const py = (j + 0.5) / on.dpr;
       const d = sdRoundBox(px, py, s);
       if (d < 1.5 || d > 14) continue;
+      // Pixels on or next to a neighbouring piece of glass belong to that glass, not this halo.
+      if (others.some((o) => sdRoundBox(px, py, o) < 3)) continue;
       const k = (j * on.w + i) * 4;
       const lo = 0.2126 * on.data[k] + 0.7152 * on.data[k + 1] + 0.0722 * on.data[k + 2];
       const lf = 0.2126 * off.data[k] + 0.7152 * off.data[k + 1] + 0.0722 * off.data[k + 2];

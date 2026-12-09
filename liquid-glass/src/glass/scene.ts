@@ -223,7 +223,11 @@ export class GlassScene {
     this.dirty = true;
   }
 
+  /** Last source uploaded per unit (lets the harness blank a layer and put it back). */
+  texSrc: (TexImageSource | null)[] = [null, null];
+
   setTexture(unit: 0 | 1, source: TexImageSource | null): void {
+    this.texSrc[unit] = source;
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, this.tex[unit]);
@@ -289,23 +293,40 @@ export class GlassScene {
   }
 
   /** Render and read back device pixels (RGBA, top row first). Test harness only. */
-  read(opts: { glass?: boolean; debug?: number } = {}): { w: number; h: number; dpr: number; data: Uint8Array } {
+  /**
+   * Read the rendered frame back (harness only). With `rect` (CSS px) only that region is read;
+   * the result is then a w × h image whose origin is the rect's corner, reported in `ox, oy`.
+   */
+  read(opts: { glass?: boolean; debug?: number; disp?: boolean; rect?: { x: number; y: number; w: number; h: number } } = {}): { w: number; h: number; dpr: number; data: Uint8Array; ox: number; oy: number } {
     const prevG = this.glassOn;
     const prevD = this.debug;
+    const prevX = this.dispersion;
     if (opts.glass !== undefined) this.glassOn = opts.glass;
     if (opts.debug !== undefined) this.debug = opts.debug;
+    if (opts.disp !== undefined) this.dispersion = opts.disp;
     this.render();
     const gl = this.gl;
-    const w = this.canvas.width;
-    const h = this.canvas.height;
+    const W = this.canvas.width;
+    const H = this.canvas.height;
+    let x0 = 0;
+    let y0 = 0;
+    let w = W;
+    let h = H;
+    if (opts.rect) {
+      x0 = Math.max(0, Math.floor(opts.rect.x * this.dpr));
+      y0 = Math.max(0, Math.floor(opts.rect.y * this.dpr));
+      w = Math.max(1, Math.min(W - x0, Math.ceil(opts.rect.w * this.dpr)));
+      h = Math.max(1, Math.min(H - y0, Math.ceil(opts.rect.h * this.dpr)));
+    }
     const raw = new Uint8Array(w * h * 4);
-    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+    gl.readPixels(x0, H - y0 - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, raw);
     const data = new Uint8Array(w * h * 4);
     for (let y = 0; y < h; y++) data.set(raw.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
     this.glassOn = prevG;
     this.debug = prevD;
+    this.dispersion = prevX;
     this.render();
-    return { w, h, dpr: this.dpr, data };
+    return { w, h, dpr: this.dpr, data, ox: x0 / this.dpr, oy: y0 / this.dpr };
   }
 
   dispose(): void {

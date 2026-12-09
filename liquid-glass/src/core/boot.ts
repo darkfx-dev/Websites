@@ -36,17 +36,19 @@ export function boot(): void {
       const saved = sc.shapes[idx].stretch;
       sc.shapes[idx].stretch = 0;
       const sh = { ...sc.shapes[idx] };
-      const bend = measureBend(sc, sh);
+      const bend = measureBend(sc, sh, sc.shapes.filter((_, j) => j !== idx));
       const on = sc.read({ glass: true });
       const off = sc.read({ glass: false });
+      const ref = sc.read({ glass: true, disp: false });
       const rows: number[] = [];
       const cols: number[] = [];
       for (let k = -0.48; k <= 0.481; k += 0.02) {
         rows.push(sh.y + k * sh.h);
         cols.push(sh.x + k * sh.w);
       }
-      const fr = measureFringeImage(on, sh, rows, cols);
-      const halo = measureHalo(on, off, sh);
+      const fr = measureFringeImage(on, sh, rows, cols, ref);
+      const others = sc.shapes.filter((_, j) => j !== idx);
+      const halo = measureHalo(on, off, sh, others);
       const L = Math.atan2(sc.light.y, sc.light.x) + sh.hlOff;
       const hl = measureHighlight(on, sh, [Math.cos(L), Math.sin(L)]);
       sc.shapes[idx].stretch = saved;
@@ -59,10 +61,25 @@ export function boot(): void {
         highlight: { lit: r2(hl.lit), opposite: r2(hl.opposite) },
       };
     },
-    read(id: string, glass = true) {
+    read(id: string, glass = true, debug = 0, rect?: { x: number; y: number; w: number; h: number }) {
       const st = stages.find((s) => s.id === id)!;
       st.flush();
-      return st.scene!.read({ glass });
+      return st.scene!.read({ glass, debug, rect });
+    },
+    /** Where a stage pixel sampled from (debug pass): displacement in CSS px at (x, y). */
+    sampledAt(id: string, x: number, y: number) {
+      const st = stages.find((s) => s.id === id)!;
+      st.flush();
+      const out: number[] = [];
+      for (const mode of [1, 2]) {
+        const img = st.scene!.read({ debug: mode });
+        const i = Math.round(x * img.dpr);
+        const j = Math.round(y * img.dpr);
+        const k = (j * img.w + i) * 4;
+        const v = img.data[k + 2] > 250 ? img.data[k] * 16 + (img.data[k + 1] / 255) * 16 - 8 : NaN;
+        out.push(v);
+      }
+      return { sx: out[0], sy: out[1], dx: out[0] - x, dy: out[1] - y };
     },
     /** Palette audit of a stage's GL frame; rims (where the rainbow is allowed) are excluded. */
     auditStage(id: string) {
@@ -84,6 +101,40 @@ export function boot(): void {
     paletteAudit,
     contrast,
     lumaAt,
+    /**
+     * Worst-case contrast of text of colour `rgba` (0-255, alpha 0-1) against the rendered,
+     * bent background inside `rect` (stage CSS px). `blank` removes texture unit 0 or 1 first, so
+     * text the glass draws itself is not counted as its own background.
+     */
+    textContrast(id: string, rect: { x: number; y: number; w: number; h: number }, rgba: [number, number, number, number], blank = -1) {
+      const st = stages.find((s) => s.id === id);
+      if (!st || !st.scene) return { error: 'no scene' };
+      st.flush();
+      const sc = st.scene;
+      const keep = blank >= 0 ? sc.texSrc[blank] : null;
+      if (blank === 0 || blank === 1) sc.setTexture(blank, null);
+      const img = sc.read({ glass: true, rect });
+      if (blank === 0 || blank === 1) sc.setTexture(blank, keep);
+      sc.invalidate();
+      const lin = (c: number) => {
+        const v = c / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      const L = (r: number, g: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      const ratios: number[] = [];
+      const [tr, tg, tb, ta] = rgba;
+      for (let k = 0; k < img.data.length; k += 4) {
+        const br = img.data[k];
+        const bg = img.data[k + 1];
+        const bb = img.data[k + 2];
+        const Lt = L(ta * tr + (1 - ta) * br, ta * tg + (1 - ta) * bg, ta * tb + (1 - ta) * bb);
+        const Lb = L(br, bg, bb);
+        ratios.push((Math.max(Lt, Lb) + 0.05) / (Math.min(Lt, Lb) + 0.05));
+      }
+      ratios.sort((a, b) => a - b);
+      const q = (p: number) => ratios[Math.min(ratios.length - 1, Math.floor(ratios.length * p))];
+      return { min: +q(0).toFixed(2), p1: +q(0.01).toFixed(2), median: +q(0.5).toFixed(2), n: ratios.length };
+    },
   };
 }
 

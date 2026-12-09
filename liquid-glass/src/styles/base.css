@@ -133,10 +133,10 @@ button {
 }
 
 .g.tint-blue {
-  background: linear-gradient(160deg, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.16));
+  background: linear-gradient(160deg, rgba(10, 132, 255, 0.2), rgba(10, 132, 255, 0.12));
 }
 .g.tint-green {
-  background: linear-gradient(160deg, rgba(48, 209, 88, 0.92), rgba(36, 138, 61, 0.9));
+  background: linear-gradient(160deg, rgba(48, 209, 88, 0.2), rgba(36, 138, 61, 0.16));
 }
 
 /* Level 4: solid dark surface, thin light border. */

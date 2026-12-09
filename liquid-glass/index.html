@@ -60,8 +60,7 @@
           <div class="world"></div>
           <div class="ui keypad">
             <div class="display">
-              <output class="digits" aria-live="polite" aria-label="Entered number"></output>
-              <button class="del" type="button" aria-label="Delete last digit" hidden></button>
+              <output class="digits" aria-label="Entered number"><span class="sr-only digits-text"></span><span class="digits-row" aria-hidden="true"></span></output>
             </div>
             <div class="keys" role="group" aria-label="Keypad">
               <button class="g key" type="button" data-k="1" aria-label="1"><span class="kd gl-drawn">1</span><span class="kl gl-drawn">&nbsp;</span></button>
@@ -73,12 +72,14 @@
               <button class="g key" type="button" data-k="7" aria-label="7, P Q R S"><span class="kd gl-drawn">7</span><span class="kl gl-drawn">PQRS</span></button>
               <button class="g key" type="button" data-k="8" aria-label="8, T U V"><span class="kd gl-drawn">8</span><span class="kl gl-drawn">TUV</span></button>
               <button class="g key" type="button" data-k="9" aria-label="9, W X Y Z"><span class="kd gl-drawn">9</span><span class="kl gl-drawn">WXYZ</span></button>
-              <button class="g key" type="button" data-k="*" aria-label="Star"><span class="kd ks gl-drawn">∗</span><span class="kl gl-drawn">&nbsp;</span></button>
+              <button class="g key" type="button" data-k="*" aria-label="Star"><span class="kd ks gl-drawn">*</span><span class="kl gl-drawn">&nbsp;</span></button>
               <button class="g key" type="button" data-k="0" aria-label="0, hold for plus"><span class="kd gl-drawn">0</span><span class="kl kplus gl-drawn">+</span></button>
               <button class="g key" type="button" data-k="#" aria-label="Pound"><span class="kd ks gl-drawn">#</span><span class="kl gl-drawn">&nbsp;</span></button>
             </div>
             <div class="call-row">
-              <button class="g tint-green call" type="button" aria-label="Call"><span class="call-icon gl-drawn"></span><span class="call-label" aria-hidden="true">Calling…</span></button>
+              <span></span>
+              <button class="g tint-green call" type="button" aria-label="Call"><span class="call-icon gl-drawn"></span><span class="call-label gl-drawn" aria-hidden="true">Calling…</span></button>
+              <button class="del" type="button" aria-label="Delete last digit" hidden></button>
             </div>
           </div>
         </div>
