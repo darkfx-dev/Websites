@@ -332,6 +332,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .sel-tab[aria-selected='true'] {
+  color: var(--white);
+}
+.sel-tab[aria-selected='true'] .sel-ico {
   color: var(--blue);
 }
 .sel-ico {

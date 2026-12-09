@@ -50,7 +50,11 @@ vec4 sceneInner(vec2 p, float level, float tag) {
   vec2 q = ps - lensN(ps) * uS[2].z * ripple;
   q = mix(q, uS[0].xy + (q - uS[0].xy) / max(uS[2].y, 1.0), smoothstep(0.0, rimW, din));
   float a = tex1(q).a * clip;
-  return vec4(BLUE * a, a);
+  // Icons turn blue; the label under them turns full near-white. Blue text cannot reach 4.5:1
+  // on glass this light (the bar's own fill puts the ground above it), white clears 10:1.
+  // uS[4].x: top of the label row.
+  vec3 c = q.y > uS[4].x ? WHITE : BLUE;
+  return vec4(c * a, a);
 }
 // Resting layer on the bar: 60 % near-white. Near the lens it glows blue (0-15 %) and leans in.
 vec4 sceneOverlay(vec2 p, float level, float dNext) {
@@ -113,6 +117,7 @@ class SelectorPart implements Part {
   placed = false;
   maskCanvas!: HTMLCanvasElement;
   ink: number[][] = [];
+  labTop = 1e5;
 
   constructor(el: HTMLElement) {
     this.el = el;
@@ -147,11 +152,13 @@ class SelectorPart implements Part {
     if (!sc) return;
     // Mask layer: icons and labels in white; the shader colours resting and active copies.
     const mask = makeLayer(this.w, this.h, sc.dpr);
+    this.labTop = 1e5;
     for (const t of this.tabs) {
       const ico = t.querySelector<HTMLElement>('.sel-ico')!;
       const lab = t.querySelector<HTMLElement>('.sel-lab')!;
       drawIcon(mask.ctx, ICON[ico.dataset.icon as keyof typeof ICON], layoutRectIn(ico, root), '#ffffff', { stroke: 1.9 });
       drawTextEl(mask.ctx, lab, root, '#ffffff', layoutRectIn(lab, root));
+      this.labTop = Math.min(this.labTop, layoutRectIn(lab, root).y - 1);
     }
     this.maskCanvas = mask.canvas;
     // Horizontal ink extent of each icon, so the glow hands over at true contact, not at the
@@ -304,6 +311,7 @@ class SelectorPart implements Part {
     p[10] = 1.6;
     p[6] = this.centers[0] - this.secW / 2;
     p[11] = this.secW;
+    p[16] = this.labTop;
     // Horizontal share of each icon's ink under the lens (drives the glow hand-over).
     for (let i = 0; i < 4; i++) {
       const [a, b2] = this.ink[i] ?? [-1e4, -1e4 + 1];

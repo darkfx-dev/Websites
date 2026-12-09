@@ -1,0 +1,94 @@
+{
+  "sizes": {
+    "desktop": {
+      "stages": {
+        "selector": {
+          "palette": {
+            "bad": 0,
+            "total": 607486,
+            "worst": null
+          },
+          "contrast": [
+            {
+              "text": "Home",
+              "drawn": false,
+              "size": 48,
+              "alpha": 1,
+              "worst": 17.91,
+              "p1": 18.01,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "Where you started. Glass",
+              "drawn": false,
+              "size": 16,
+              "alpha": 0.6,
+              "worst": 6.78,
+              "p1": 6.79,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Home",
+              "drawn": true,
+              "size": 11,
+              "alpha": 1,
+              "worst": 3.97,
+              "p1": 3.98,
+              "need": 4.5,
+              "pass": false
+            },
+            {
+              "text": "Explore",
+              "drawn": true,
+              "size": 11,
+              "alpha": 0.85,
+              "worst": 11.63,
+              "p1": 11.65,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Studio",
+              "drawn": true,
+              "size": 11,
+              "alpha": 0.85,
+              "worst": 11.85,
+              "p1": 11.85,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Contact",
+              "drawn": true,
+              "size": 11,
+              "alpha": 0.85,
+              "worst": 11.79,
+              "p1": 11.79,
+              "need": 4.5,
+              "pass": true
+            }
+          ],
+          "worstContrast": 3.98,
+          "failing": [
+            {
+              "text": "Home",
+              "drawn": true,
+              "size": 11,
+              "alpha": 1,
+              "worst": 3.97,
+              "p1": 3.98,
+              "need": 4.5,
+              "pass": false
+            }
+          ]
+        }
+      },
+      "logs": [
+        "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+      ],
+      "overflowX": 0
+    }
+  }
+}
