@@ -67,7 +67,8 @@ for (const vp of ['desktop', 'tablet', 'phone']) {
   }
   // Whole page.
   await page.evaluate(() => { for (const s of window.__glass.stages) s.flush(); });
-  await page.screenshot({ path: `${dir}/${vp}-page.jpg`, fullPage: true, type: 'jpeg', quality: 80 });
+  // Software GL can take minutes for a full page at DPR 2; the per-stage shots above are the record.
+  await page.screenshot({ path: `${dir}/${vp}-page.jpg`, fullPage: true, type: 'jpeg', quality: 80, timeout: 240000 }).catch(() => {});
   out.logs = page.logs.filter((l) => !l.includes('GPU stall'));
   out.overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   R.sizes[vp] = out;
