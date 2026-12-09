@@ -210,3 +210,11 @@ Request: more realistic glass physics and a better rainbow at the prism's corner
 ### Iteration 2
 - Measurements: rainbow geometric 1.25 px rim / 0 middle, band 4.0 px · highlight 87 vs 30 · halo 0 · palette 0 bad · `captures/optics/corner-critical-glow.png`: a full red-to-violet band on the lit corner, fading along the sides, a fainter one on the opposite corner.
 - Result: rainbow inside 1–4 px (at the ceiling); the corner reads as a spectrum.
+
+### Optics re-check on every component (desktop, resting shape)
+- Rainbow geometric / band: keypad 1.32 / 2.0 px, selector lens 1.38 / 1.5, volume thumb 1.25 / 2.0, checkout button 1.25 / 1.5, yes/no thumb 1.38 / 2.0; middle 0 everywhere · halo 0 everywhere · highlight lit vs opposite 150–162 vs 49–79 (was 65–112 vs 30–80) · middle warp 0.04 px. All inside the 1–4 px rainbow window.
+
+## Gallery loop
+- Iteration 1 (`captures/gallery/iter1/`): all ten boot, no console errors, palette 0 bad in every tile. **major** three tiles showed nothing on the first frame after input (badge 0, reorder 0, level 0 changed samples; passcode 4) and the scrub and level sliders failed axe for missing `aria-valuenow`. The reorder zero was the test pressing in the gap between rows.
+- Action: badge swells on press (quick spring with a kick), passcode dots get an initial kick, the level's rim highlight swings toward the pointer at once while the bubble follows on the gentle spring, sliders start with a value; reorder test presses on a row.
+- Iteration 2 (`captures/gallery/iter2/`): samples changed on the first frame: switch 133, dots 103, passcode 29, loupe 822, dock 459, slide 65, badge 88, scrub 132, reorder 263, level 638 · palette 0 bad in all ten · axe clean. **PASS**. Iterations used: 2 of 4 per piece.
