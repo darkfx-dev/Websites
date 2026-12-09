@@ -1,0 +1,69 @@
+{
+  "text": {
+    "quality": 1,
+    "dpr": 2,
+    "bending": {
+      "rimShiftMax": 22.86,
+      "rimShiftAt2px": 14.7,
+      "middleWarpMax": 0.04,
+      "middleRawMax": 8.39
+    },
+    "rainbow": {
+      "geomRim": 3.51,
+      "geomMiddle": 0,
+      "imageRim": 5,
+      "imageMiddle": 0.01,
+      "edges": 7
+    },
+    "halo": {
+      "maxBrighten": 0,
+      "maxDarken": 40
+    },
+    "highlight": {
+      "lit": 73.85,
+      "opposite": 27.12,
+      "afterFlipLit": 68.58,
+      "afterFlipOldSide": 31.87
+    }
+  },
+  "bars": {
+    "quality": 1,
+    "dpr": 2,
+    "bending": {
+      "rimShiftMax": 22.97,
+      "rimShiftAt2px": 14.85,
+      "middleWarpMax": 0.04,
+      "middleRawMax": 8.4
+    },
+    "rainbow": {
+      "geomRim": 3.51,
+      "geomMiddle": 0,
+      "imageRim": 5,
+      "imageMiddle": 0,
+      "edges": 20
+    },
+    "halo": {
+      "maxBrighten": 0,
+      "maxDarken": 62.07
+    },
+    "highlight": {
+      "lit": 79.47,
+      "opposite": 58.11,
+      "afterFlipLit": 92.86,
+      "afterFlipOldSide": 38.14
+    }
+  },
+  "edgeRim": {
+    "median": 0.37082740072764864,
+    "p90": 0.37264299182902505,
+    "max": 0.3966777408637654,
+    "rows": 81,
+    "depthFactor": 1.1
+  },
+  "edgeMiddle": {
+    "median": 0.015314980158677827,
+    "p90": 0.015433070866151866,
+    "max": 0.03993757537068632,
+    "rows": 81
+  }
+}

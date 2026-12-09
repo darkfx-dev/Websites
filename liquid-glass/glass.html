@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Glass bench · Refraction Study</title>
+    <meta name="description" content="Test bench for the shared refractive glass system, with live controls." />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var frost = window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+        d.dataset.glass = matchMedia('(prefers-reduced-transparency: reduce)').matches ? 'solid' : frost ? 'frost' : 'solid';
+      })();
+    </script>
+  </head>
+  <body class="bench-page">
+    <header class="topbar">
+      <a class="brand" href="./">Refraction Study</a>
+      <nav aria-label="Pages">
+        <a href="./">Demo</a>
+        <a href="./glass.html" aria-current="page">Glass bench</a>
+        <a href="./gallery.html">Gallery</a>
+        <button class="toggle" role="switch" aria-checked="false" data-solid-toggle><span>Reduce transparency</span><span class="track" aria-hidden="true"></span></button>
+      </nav>
+    </header>
+    <main class="bench">
+      <section class="stage bench-stage" data-stage="bench" aria-label="Glass test stage">
+        <div class="world"></div>
+        <div class="ui bench-ui" aria-hidden="true">
+          <span class="bt b1">Refraction</span>
+          <span class="bt b2">bench 0123</span>
+          <span class="bt b3">Light bends where the rim curves.</span>
+          <span class="bt b4">The flat middle stays calm and sharp.</span>
+          <span class="bt b5">Crisp edges. No halo. No mush.</span>
+          <span class="bt b6">AaBbCc 456789 — the quick brown fox</span>
+          <span class="bt b7">jumps over the lazy glass lens.</span>
+          <span class="bt b8">RIM / FRINGE / FROST / LIGHT</span>
+          <i class="probe"></i>
+          <div class="bars">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="g bench-glass" tabindex="0" role="img" aria-label="Test glass. Drag it, press and hold to lift it, arrow keys move it."></div>
+      </section>
+      <aside class="panel" aria-label="Glass controls">
+        <h1>Glass bench</h1>
+        <p class="hint">Drag the glass. Hold to lift. Values go straight into the shared shader every component uses.</p>
+        <div class="controls"></div>
+        <div class="row-btns">
+          <button class="btn" data-act="measure">Measure</button>
+          <button class="btn" data-act="reset">Reset</button>
+        </div>
+        <pre class="readout" aria-live="polite"></pre>
+      </aside>
+    </main>
+    <script type="module" src="/src/pages/bench.ts"></script>
+  </body>
+</html>
