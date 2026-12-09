@@ -94,6 +94,7 @@ await page.evaluate(() => {
       return {
         trueOverlap: tot ? inside / tot : 0,
         blueShareInk: xs + ys ? xs / (xs + ys) : 0,
+        xs, ys,
         blueSharePx: inkPx ? bluePx / inkPx : 0,
         lensRight: lens.x + lens.w / 2,
         icon: { x: rx + 4, w: r.width },
@@ -124,11 +125,27 @@ const solve = async (ic, target) => {
 };
 const IC = 1; // Explore
 R.overlap = {};
+const raw = {};
 for (const t of [0, 0.25, 0.5, 0.75, 1]) {
   const m = t === 0 ? (await place(geo.centers[0]), await page.evaluate((ic) => window.__sel.measure(ic), IC)) : await solve(IC, t === 1 ? 0.999 : t);
+  raw[t] = m;
   R.overlap[t] = { ...m, errInk: +((m.blueShareInk - m.trueOverlap) * 100).toFixed(1), errPx: +((m.blueSharePx - m.trueOverlap) * 100).toFixed(1) };
   const ix = box.x + geo.centers[IC];
   await shot(page, `${dir}/${vp}-overlap-${Math.round(t * 100)}.png`, { x: ix - 70, y: box.y + geo.bar.y - 8, width: 140, height: geo.bar.h + 16 });
+}
+
+// Normalised share: the lens dims what it shows (tint, fill), so a fully blue icon has less blue
+// ink than a fully white icon has white ink. Each colour is divided by its own full amount
+// (blue at 100 % cover, white at 0 %) before the share is taken.
+{
+  const X1 = raw[1].xs, Y0 = raw[0].ys;
+  for (const t of [0.25, 0.5, 0.75]) {
+    const m = raw[t];
+    const share = (m.xs / X1) / (m.xs / X1 + m.ys / Y0);
+    R.overlap[t].blueShareNorm = +share.toFixed(4);
+    R.overlap[t].errNorm = +((share - m.trueOverlap) * 100).toFixed(1);
+  }
+  R.inkDim = +(X1 / Y0).toFixed(3);
 }
 
 // Anticipation: the rim approaches the icon's left ink edge.

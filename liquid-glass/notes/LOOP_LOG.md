@@ -119,3 +119,21 @@ Script: `node tools/pill.mjs <iter> desktop|phone`.
 - Measurements (`captures/pill/iter1/`): thumb tint hue at the Yes end 135.1° (green 134.9°), at the No end 210.2° (blue 210.1°), midway 180.6° · rest rim bend 9.9 px, rainbow 1.13 px / 0, halo 0, highlight 112 vs 80 · tap travel stretch 7.6 %, overshoot 0.66 px · press 1.15×, clearer (tint 0.12, frost 0.13), deeper · slow drag past the middle lands Yes, slow 40 % drag stays, quick 30 % flick flips to No · arrows and Space move and select, radiogroup labelled · reduced motion lands on target.
 - Defects (ranked): **blocker** labels do not brighten where the thumb covers them: bright share 0 / 8 / 16 / 47 % at 25 / 50 / 75 / 86 % cover. Same cause as the selector: the label was sampled through the thumb's magnifier, which hides what sits under the rim · **minor** "You said yes" showed before anyone had said anything.
 - Action: covered labels read at the screen position with their own rim ripple, clipped to the thumb's exact shape · result line reads "Answer: yes / no".
+
+### Selector iteration 3
+- Measurements (`captures/selector/iter3/`): blue share vs overlap 25 → −5.7 points (ink) / −5.0 (pixels), 50 → +5.0 / +3.7, 75 → +3.7 / +1.9, 0 and 100 within 0.2 · lens rim 10.2 px, middle 0.04, rainbow 1.19 px · flick of 56 px at 875 px/s lands on Explore (projection works) · anticipation 0.1 → 1.5 % from 20 to 3 px, then **0.2 % at 1 px and at contact**.
+- Defects (ranked): **major** the glow dropped out 2 px *before* contact: its hand-over used the icon's 24 px box, which has ~2 px of empty margin, so the glow faded before any ink was covered (a visible dip, the opposite of "no jump") · **major** 25 % and 50 % sit on the ±5 line. Two causes: the 2.4 px rim ripple pulls the outer sliver's ink inward, and the ink meter compares blue seen through a tinted lens with white seen through nothing, so a fully blue icon carries 10–20 % less ink than a fully white one.
+- Action: glow hand-over uses each icon's real ink extent (scanned from the mask) and fades over 0–18 % cover · ripple 2.4 → 1.6 px · meter adds a normalised share: blue divided by the blue amount at 100 % cover, white by the white amount at 0 %; the 25 / 50 / 75 points are the test, 0 and 100 only calibrate.
+
+### Volume iteration 2
+- Measurements (`captures/volume/iter2/`): press lift 8 % on the first frame (thumb +0.67 px, track thicker), squeeze 0.5 / 1.6 / 3.1 / 4.3 px at 7 / 15 / 20 / 24 px past the end while dragging; everything else as iteration 1.
+- Result: **PASS** on desktop (phone in the next batch).
+
+### Checkout iteration 2
+- Measurements (`captures/checkout/iter2/`): after Done, focus is on the pay button · receipt opens in two beats: the bar sits at the card top (h 73 px at 1850 ms), unfolds to 340 px by 2525 ms and holds; everything else as iteration 1.
+- Result: **PASS** on desktop (phone in the next batch).
+
+### Yes / No iteration 2
+- Measurements: bright share 5 / 19 / 33 / 50 % at 25 / 50 / 75 / 86 % cover.
+- Defects: **blocker (metric)** the meter counted a pixel as brightened only above an absolute luminance of 175, which every anti-aliased edge pixel fails; even a fully covered label scored ~50 %. The shader change could not be judged with it.
+- Action: meter rebuilt as the label's own light per pixel (frame minus a no-label frame), relative to full white over the same background, ink-weighted, mapped linearly between the uncovered ratio and the covered ratio from the end position (calibration points 0 and 100; 25 / 50 / 75 are the test) · ripple 2.0 → 1.6 px.

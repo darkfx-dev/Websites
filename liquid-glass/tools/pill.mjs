@@ -72,7 +72,14 @@ await page.evaluate(() => {
     // Mask texture: rebuild from the label (same call the part makes).
     const on = sc.read({ glass: true });
     const off = sc.read({ glass: false });
-    let tot = 0, inside = 0, ink = 0, bright = 0;
+    const keep = sc.texSrc[1];
+    const blankC = document.createElement('canvas');
+    blankC.width = 1; blankC.height = 1;
+    sc.setTexture(1, blankC);
+    const blank = sc.read({ glass: true });
+    sc.setTexture(1, keep);
+    sc.invalidate();
+    let tot = 0, inside = 0, ink = 0, bright = 0, rs = 0;
     for (let j = Math.floor(ry * on.dpr); j < Math.ceil((ry + rh) * on.dpr); j++) for (let i = Math.floor(rx * on.dpr); i < Math.ceil((rx + rw) * on.dpr); i++) {
       const k = (j * on.w + i) * 4;
       const x = (i + 0.5) / on.dpr, y = (j + 0.5) / on.dpr;
@@ -83,10 +90,13 @@ await page.evaluate(() => {
       tot += a;
       inside += a * Math.min(1, Math.max(0, 0.5 - sd(x, y) * on.dpr));
       const ln = 0.2126 * on.data[k] + 0.7152 * on.data[k + 1] + 0.0722 * on.data[k + 2];
+      const lb = 0.2126 * blank.data[k] + 0.7152 * blank.data[k + 1] + 0.0722 * blank.data[k + 2];
+      // Label's own light at this pixel, relative to full-strength white over the same background.
+      rs += a * Math.max(0, ln - lb) / Math.max(1, a * (245 - lb));
       ink++;
       if (ln > 0.8 * 245 * a + 18 * (1 - a) && ln > 175) bright++;
     }
-    return { trueOverlap: tot ? inside / tot : 0, brightShare: ink ? bright / ink : 0 };
+    return { trueOverlap: tot ? inside / tot : 0, brightShare: ink ? bright / ink : 0, ratio: tot ? rs / tot : 0 };
   };
 });
 R.overlap = {};
@@ -103,9 +113,23 @@ for (const f of [0, 0.25, 0.5, 0.75, 1]) {
   }
   await place(f === 0 ? geo.ends[0] : hi);
   const m = await page.evaluate(() => window.__pl(1));
-  R.overlap[f] = { trueOverlap: +(m.trueOverlap * 100).toFixed(1), bright: +(m.brightShare * 100).toFixed(1), err: +((m.brightShare - m.trueOverlap) * 100).toFixed(1) };
+  R.overlap[f] = { trueOverlap: +(m.trueOverlap * 100).toFixed(1), bright: +(m.brightShare * 100).toFixed(1), err: +((m.brightShare - m.trueOverlap) * 100).toFixed(1), ratio: m.ratio, t: m.trueOverlap };
   if (f === 0.5) await shot(page, `${dir}/${vp}-overlap-50.png`, { x: box.x + geo.track.x - 10, y: box.y + geo.track.y - 10, width: geo.track.w + 20, height: geo.track.h + 20 });
   void lab;
+}
+// Brightened share: each pixel's label light relative to full white over the same background,
+// ink-weighted, then mapped linearly between the uncovered ratio (0 %) and the covered ratio
+// extrapolated from the end position. The old pixel count used an absolute cut-off of 175 that
+// rejected every anti-aliased edge, so even a fully covered label scored about 50 %.
+{
+  const r0 = R.overlap[0].ratio, e = R.overlap[1];
+  const r1 = r0 + (e.ratio - r0) / Math.max(0.05, e.t);
+  for (const f of [0.25, 0.5, 0.75, 1]) {
+    const o = R.overlap[f];
+    o.share = +(((o.ratio - r0) / (r1 - r0)) * 100).toFixed(1);
+    o.errShare = +(o.share - o.trueOverlap).toFixed(1);
+  }
+  R.labelRatios = { uncovered: +r0.toFixed(3), covered: +r1.toFixed(3) };
 }
 await place(geo.ends[0]);
 await page.evaluate(() => window.__glass.stage('pill').part.choose(1, { silent: true }));

@@ -244,7 +244,7 @@ class PillPart implements Part {
     P[8] = g.h / 2;
     P[9] = k;
     P[10] = this.shape.rim;
-    P[11] = 2.0;
+    P[11] = 1.6;
   }
 }
 

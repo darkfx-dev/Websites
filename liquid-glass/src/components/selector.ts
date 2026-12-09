@@ -60,7 +60,7 @@ vec4 sceneOverlay(vec2 p, float level, float dNext) {
   // uS[1].z: left edge of the tab grid, uS[2].w: tab width, uS[3]: covered share per tab.
   float ti = floor((p.x - uS[1].z) / max(uS[2].w, 1.0));
   float ov = ti < 0.5 ? uS[3].x : ti < 1.5 ? uS[3].y : ti < 2.5 ? uS[3].z : uS[3].w;
-  near *= 1.0 - smoothstep(0.0, 0.12, ov);
+  near *= 1.0 - smoothstep(0.0, 0.18, ov);
   vec2 q = p + lensN(p) * uS[1].w * near * near;
   float m = tex1(q).a;
   vec3 col = mix(WHITE, BLUE, 0.15 * near);
@@ -111,6 +111,7 @@ class SelectorPart implements Part {
   h = 0;
   placed = false;
   maskCanvas!: HTMLCanvasElement;
+  ink: number[][] = [];
 
   constructor(el: HTMLElement) {
     this.el = el;
@@ -152,6 +153,25 @@ class SelectorPart implements Part {
       drawTextEl(mask.ctx, lab, root, '#ffffff', layoutRectIn(lab, root));
     }
     this.maskCanvas = mask.canvas;
+    // Horizontal ink extent of each icon, so the glow hands over at true contact, not at the
+    // icon's box edge (the box has ~2 px of empty margin).
+    this.ink = this.tabs.map((t) => {
+      const r = layoutRectIn(t.querySelector<HTMLElement>('.sel-ico')!, root);
+      const d = sc.dpr;
+      const img = mask.ctx.getImageData(Math.round(r.x * d), Math.round(r.y * d), Math.max(1, Math.round(r.w * d)), Math.max(1, Math.round(r.h * d)));
+      let lo = img.width;
+      let hi = -1;
+      for (let i = 0; i < img.width; i++) {
+        for (let j = 0; j < img.height; j++) {
+          if (img.data[(j * img.width + i) * 4 + 3] > 8) {
+            lo = Math.min(lo, i);
+            hi = Math.max(hi, i);
+            break;
+          }
+        }
+      }
+      return hi < 0 ? [r.x, r.x + r.w] : [r.x + lo / d, r.x + (hi + 1) / d];
+    });
     sc.setTexture(1, mask.canvas);
     // World: the section names, oversized and faint, laid out wider than the stage for parallax.
     const wl = makeLayer(this.w, this.h, sc.dpr);
@@ -280,14 +300,14 @@ class SelectorPart implements Part {
     p[7] = 2.2;
     p[8] = this.lensShape.rim;
     p[9] = 1 + 0.1 * clamp(this.lift.x, 0, 1);
-    p[10] = 2.4;
+    p[10] = 1.6;
     p[6] = this.centers[0] - this.secW / 2;
     p[11] = this.secW;
-    // Horizontal share of each 24 px icon under the lens (drives the glow hand-over).
+    // Horizontal share of each icon's ink under the lens (drives the glow hand-over).
     for (let i = 0; i < 4; i++) {
-      const c = this.centers[i] ?? -1e4;
-      const cov = Math.min(this.pos.x + lw / 2, c + 12) - Math.max(this.pos.x - lw / 2, c - 12);
-      p[12 + i] = clamp(cov / 24, 0, 1);
+      const [a, b2] = this.ink[i] ?? [-1e4, -1e4 + 1];
+      const cov = Math.min(this.pos.x + lw / 2, b2) - Math.max(this.pos.x - lw / 2, a);
+      p[12 + i] = clamp(cov / Math.max(1, b2 - a), 0, 1);
     }
   }
 }
