@@ -24,29 +24,29 @@ vec3 sceneBackdrop(vec2 p) {
   float inT = fillAA(d);
   vec3 track = mix(RAISED, chosen(), 0.12) + WHITE * 0.07 * (1.0 - smoothstep(0.0, 1.2, abs(d + 0.6)));
   c = mix(c, track, inT);
-  // Resting labels: near-white at 55 %.
-  float a = tex1(p).a * 0.55;
+  // Resting labels: near-white at 55 %, except under the thumb, where the covered copy on top
+  // replaces them (seen through the glass they would ghost beside it).
+  vec2 ps = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+  float a = tex1(p).a * 0.55 * (1.0 - clamp(0.5 - thumbSD(ps) * uDpr, 0.0, 1.0));
   return mix(c, WHITE, a);
 }
-// Bright labels, clipped to the thumb and bent by it.
-// The covered part of a label is read at its screen position, clipped to the thumb's exact shape,
-// so it brightens exactly where the glass covers it (sampling through the magnifier would hide
-// the sliver under the rim). A ripple across the rim, zero at both of its sides, bends it.
-// uS[2].z: rim width, uS[2].w: ripple px.
-vec4 sceneInner(vec2 p, float level, float tag) {
-  vec2 ps = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
-  float din = -thumbSD(ps);
+vec4 sceneInner(vec2 p, float level, float tag) { return vec4(0.0); }
+// Covered labels sit on top of the thumb, full near-white, clipped to its exact shape, so they
+// brighten exactly where the glass covers them and the rim's shading cannot dim them. A ripple
+// across the rim, zero at both of its sides, bends them. uS[2].z: rim width, uS[2].w: ripple px.
+vec4 sceneOverlay(vec2 p, float level, float dNext) {
+  if (level < 0.5 || level > 1.5) return vec4(0.0);
+  float din = -thumbSD(p);
   float clip = clamp(0.5 + din * uDpr, 0.0, 1.0);
   if (clip <= 0.0) return vec4(0.0);
   vec2 e = vec2(0.75, 0.0);
-  vec2 n = vec2(thumbSD(ps + e.xy) - thumbSD(ps - e.xy), thumbSD(ps + e.yx) - thumbSD(ps - e.yx));
+  vec2 n = vec2(thumbSD(p + e.xy) - thumbSD(p - e.xy), thumbSD(p + e.yx) - thumbSD(p - e.yx));
   n = length(n) > 1e-4 ? normalize(n) : vec2(0.0);
   float rimW = max(uS[2].z, 1.0);
-  vec2 q = ps - n * uS[2].w * sin(3.14159 * clamp(din / rimW, 0.0, 1.0));
+  vec2 q = p - n * uS[2].w * sin(3.14159 * clamp(din / rimW, 0.0, 1.0));
   float a = tex1(q).a * clip;
   return vec4(WHITE * a, a);
 }
-vec4 sceneOverlay(vec2 p, float level, float dNext) { return vec4(0.0); }
 `;
 
 class PillPart implements Part {

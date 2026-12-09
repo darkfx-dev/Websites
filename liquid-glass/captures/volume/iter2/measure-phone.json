@@ -1,0 +1,239 @@
+{
+  "geo": {
+    "rail": {
+      "x": 62,
+      "y": 209,
+      "w": 292,
+      "h": 8
+    },
+    "min": 76,
+    "max": 340,
+    "thumbIdx": 2
+  },
+  "restThumb": {
+    "shape": {
+      "x": 208,
+      "y": 213,
+      "w": 56,
+      "h": 36,
+      "rim": 13,
+      "depth": 16,
+      "mag": 1.12
+    },
+    "bending": {
+      "rimShiftMax": 13.94,
+      "rimShiftAt2px": 7.12,
+      "middleWarpMax": 0.04
+    },
+    "rainbow": {
+      "geomRim": 1.44,
+      "geomMiddle": 0,
+      "bandRim": 0.5,
+      "bandMiddle": 0,
+      "bands": 12
+    },
+    "halo": {
+      "maxBrighten": 0,
+      "maxDarken": 24.42
+    },
+    "highlight": {
+      "lit": 80.18,
+      "opposite": 31.25
+    }
+  },
+  "palette": {
+    "bad": 0,
+    "total": 151328,
+    "worst": null
+  },
+  "bend": {
+    "insideMaxDy": 1.67,
+    "outsideMaxDy": null,
+    "scan": [
+      {
+        "dx": -60,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -58,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -56,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -54,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -52,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -50,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -48,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -46,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -44,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -42,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -40,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -38,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -36,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -34,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -32,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -30,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -28,
+        "dy": null,
+        "dxs": null
+      },
+      {
+        "dx": -26,
+        "dy": 1.67,
+        "dxs": 7.9
+      },
+      {
+        "dx": -24,
+        "dy": 1.23,
+        "dxs": 4.89
+      },
+      {
+        "dx": -22,
+        "dy": 0.98,
+        "dxs": 3.46
+      },
+      {
+        "dx": -20,
+        "dy": 0.85,
+        "dxs": 2.71
+      },
+      {
+        "dx": -18,
+        "dy": 0.79,
+        "dxs": 2.22
+      },
+      {
+        "dx": -16,
+        "dy": 0.79,
+        "dxs": 1.91
+      },
+      {
+        "dx": -14,
+        "dy": 0.79,
+        "dxs": 1.73
+      },
+      {
+        "dx": -12,
+        "dy": 0.79,
+        "dxs": 1.49
+      },
+      {
+        "dx": -10,
+        "dy": 0.79,
+        "dxs": 1.31
+      },
+      {
+        "dx": -8,
+        "dy": 0.79,
+        "dxs": 1.07
+      },
+      {
+        "dx": -6,
+        "dy": 0.79,
+        "dxs": 0.89
+      },
+      {
+        "dx": -4,
+        "dy": 0.79,
+        "dxs": 0.64
+      },
+      {
+        "dx": -2,
+        "dy": 0.79,
+        "dxs": 0.46
+      },
+      {
+        "dx": 0,
+        "dy": 0.79,
+        "dxs": 0.22
+      }
+    ]
+  },
+  "touchLift16": 0.08,
+  "touchFollowErr": [
+    0,
+    0,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+  ],
+  "touchScrollY0": 2675,
+  "reduced": [
+    [
+      287.2,
+      0
+    ],
+    [
+      313.6,
+      0
+    ],
+    [
+      313.6,
+      0
+    ]
+  ],
+  "reducedTarget": 313.6
+}

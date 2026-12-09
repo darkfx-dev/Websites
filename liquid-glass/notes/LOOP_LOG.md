@@ -137,3 +137,16 @@ Script: `node tools/pill.mjs <iter> desktop|phone`.
 - Measurements: bright share 5 / 19 / 33 / 50 % at 25 / 50 / 75 / 86 % cover.
 - Defects: **blocker (metric)** the meter counted a pixel as brightened only above an absolute luminance of 175, which every anti-aliased edge pixel fails; even a fully covered label scored ~50 %. The shader change could not be judged with it.
 - Action: meter rebuilt as the label's own light per pixel (frame minus a no-label frame), relative to full white over the same background, ink-weighted, mapped linearly between the uncovered ratio and the covered ratio from the end position (calibration points 0 and 100; 25 / 50 / 75 are the test) · ripple 2.0 → 1.6 px.
+
+### Selector iteration 4
+- Measurements (`captures/selector/iter4/measure-desktop.json`): error vs true overlap at 25 / 50 / 75 %: ink −3.2 / +3.8 / +3.6, pixels −3.3 / +3.0 / +1.7, normalised −4.7 / +1.5 / +2.0 points; 0 % → 0.1, 100 % → −0.2 · anticipation 0.1 % (20 px) → 0.7 (6 px) → 1.5 (3 px) → 1.9 (1 px) → 1.7 (contact) → 3.1 (1 px in) → 10.8 (3 px in): glow 0–15 % ahead of contact, no jump at contact (0.2-point wobble) · flick ends nearer Home and lands on Explore · travel stretch +11.9 % / −6.0 %, overshoot 2.4 px · drag error 0 px · rubber band 48 px for 120 px · keyboard roving tabs · reduced motion 120 ms tween · lens rim 10.2 px, rainbow 1.19 px, halo 0 · palette 0 bad.
+- Result: **PASS** on desktop. Iterations used: 4 of 6.
+
+### Volume and checkout on phone (390 × 844 @3, touch)
+- Volume (`captures/volume/iter2/measure-phone.json`): touch press 8 % on the first frame; the thumb sits one touch event (9 px) behind the finger and holds there, which is Chrome delivering touch on the next frame (same as the hero); rim 13.9 px, rainbow 1.44 px, fill edge bent 1.67 px inside the thumb, palette 0 bad. **PASS**. Iterations used: 2 of 6.
+- Checkout (`captures/checkout/iter2/measure-phone.json`): same state machine numbers as desktop (3 swings, peak 13 px, retry blue, focus returns to pay), palette 0 bad in idle, success and retry. **PASS**. Iterations used: 2 of 6.
+
+### Yes / No iteration 3
+- Measurements with the rebuilt meter: brightened share 0.3 / 33.9 / 59.2 % at 25 / 50 / 75 % cover (calibration: uncovered 0.37, covered 0.85).
+- Defect: **major** the covered label is drawn *under* the thumb's shading, and the rim's inner shadow, fill and tint flatten its contrast exactly where a partial cover sits, so a 25 % cover barely brightens.
+- Action: covered labels are drawn on top of the thumb (as a segmented control puts its text above the thumb), clipped to its exact shape with the rim ripple; the resting copy is hidden under the thumb so it cannot ghost through the glass.
