@@ -198,6 +198,24 @@ button {
   color: var(--white-60);
   text-decoration: none;
 }
+.topbar a,
+.topbar .toggle {
+  white-space: nowrap;
+}
+.toggle .t-short {
+  display: none;
+}
+@media (max-width: 560px) {
+  .topbar nav {
+    gap: 12px;
+  }
+  .toggle .t-long {
+    display: none;
+  }
+  .toggle .t-short {
+    display: inline;
+  }
+}
 .topbar a:hover,
 .topbar a:focus-visible {
   color: var(--white);

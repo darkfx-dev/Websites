@@ -117,7 +117,7 @@ vec3 backdrop(vec2 p) {
 }
 
 struct Glass {
-  float d; vec2 g; float shadow;
+  float d; vec2 g; float shadow; float gm;
   vec4 A; vec4 B; vec4 C; vec4 D; vec4 E; vec4 F; vec4 G;
 };
 
@@ -146,11 +146,34 @@ vec3 smin3(vec3 a, vec3 b, float k) {
   return vec3(d, g);
 }
 
-Glass evalLevel(vec2 p, float level) {
+Glass emptyGlass() {
   Glass G;
-  G.d = 1e5; G.g = vec2(0.0, -1.0); G.shadow = 0.0;
+  G.d = 1e5; G.g = vec2(0.0, -1.0); G.shadow = 0.0; G.gm = 1.0;
   G.A = vec4(0.0); G.B = vec4(0.0); G.C = vec4(0.0, 1.5, 1.0, 1.0); G.D = vec4(0.0);
   G.E = vec4(0.0); G.F = vec4(0.0); G.G = vec4(0.0);
+  return G;
+}
+
+// Merged shapes blend every material parameter with the same weight as the distance field,
+// so magnification centre, depth, rim and tint flow through the liquid neck without a seam.
+Glass mergeGlass(Glass G, Glass a, Glass b, vec3 sa, vec3 sb, float k) {
+  if (k <= 0.0 || sa.x > 1e4 || sb.x > 1e4) return G;
+  float h = clamp(0.5 + 0.5 * (sb.x - sa.x) / k, 0.0, 1.0);
+  vec3 m = smin3(sa, sb, k);
+  if (m.x >= G.d) return G;
+  Glass o = G;
+  o.d = m.x; o.g = m.yz;
+  // Where the two surfaces face each other the blended gradient nearly cancels: that is the
+  // saddle of the neck, which is flat, not steep. Its length lets the bevel flatten there.
+  o.gm = length(mix(sb.yz, sa.yz, h));
+  o.A = mix(b.A, a.A, h); o.B = mix(b.B, a.B, h); o.C = mix(b.C, a.C, h); o.D = mix(b.D, a.D, h);
+  o.E = mix(b.E, a.E, h); o.F = mix(b.F, a.F, h); o.G = mix(b.G, a.G, h);
+  return o;
+}
+
+Glass evalLevel(vec2 p, float level) {
+  Glass G = emptyGlass();
+  Glass gA = G; Glass gB = G; Glass gC = G; Glass gD = G;
   vec3 mA = vec3(1e5, 0.0, -1.0); vec3 mB = mA; vec3 mC = mA; vec3 mD = mA;
   for (int i = 0; i < MAXS; i++) {
     if (float(i) >= uCount) break;
@@ -167,24 +190,22 @@ Glass evalLevel(vec2 p, float level) {
     float sig = 3.0 + 15.0 * lift;
     float sh = uF[i].x * Gp.x * (1.0 - smoothstep(-sig * 0.5, sig * 1.5, sOff));
     G.shadow = max(G.shadow, sh);
+    Glass c;
+    c.d = s.x; c.g = s.yz; c.shadow = 0.0; c.gm = 1.0;
+    c.A = A; c.B = B; c.C = uC[i]; c.D = uD[i]; c.E = uE[i]; c.F = uF[i]; c.G = Gp;
     if (s.x < G.d) {
-      G.d = s.x; G.g = s.yz;
-      G.A = A; G.B = B; G.C = uC[i]; G.D = uD[i]; G.E = uE[i]; G.F = uF[i]; G.G = Gp;
+      float shd = G.shadow;
+      G = c;
+      G.shadow = shd;
     }
     float fi = float(i);
-    if (fi == uMerge[0].x) mA = s;
-    if (fi == uMerge[0].y) mB = s;
-    if (fi == uMerge[1].x) mC = s;
-    if (fi == uMerge[1].y) mD = s;
+    if (fi == uMerge[0].x) { mA = s; gA = c; }
+    if (fi == uMerge[0].y) { mB = s; gB = c; }
+    if (fi == uMerge[1].x) { mC = s; gC = c; }
+    if (fi == uMerge[1].y) { mD = s; gD = c; }
   }
-  if (uMerge[0].z > 0.0 && mA.x < 1e4 && mB.x < 1e4) {
-    vec3 m = smin3(mA, mB, uMerge[0].z);
-    if (m.x < G.d) { G.d = m.x; G.g = m.yz; }
-  }
-  if (uMerge[1].z > 0.0 && mC.x < 1e4 && mD.x < 1e4) {
-    vec3 m = smin3(mC, mD, uMerge[1].z);
-    if (m.x < G.d) { G.d = m.x; G.g = m.yz; }
-  }
+  G = mergeGlass(G, gA, gB, mA, mB, uMerge[0].z);
+  G = mergeGlass(G, gC, gD, mC, mD, uMerge[1].z);
   return G;
 }
 
@@ -206,6 +227,15 @@ float focusRing(float d, float f) {
 }
 `;
 
+const SPLIT = `
+float splitCap(float disp) { return 1.9 * min(disp, 1.3); }
+vec2 capSplit(vec2 s, vec2 sg, float m) {
+  vec2 d = s - sg;
+  float l = length(d);
+  return l > m ? sg + d * (m / l) : s;
+}
+`;
+
 // The glass surface, generated twice (level 1 and level 2) because GLSL has no recursion.
 const SHADE = (name: string, below: string) => `
 vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
@@ -218,6 +248,7 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
   float om = 1.0 - x;
   float om2 = om * om;
   float slope = om2 * om / pow(max(1.0 - om2 * om2, 1e-5), 0.75);
+  slope *= smoothstep(0.12, 0.6, G.gm);
   vec2 gd = G.g;
   vec3 n = normalize(vec3(gd * slope, 1.0));
   vec2 base = G.A.xy + (p - G.A.xy) / max(G.C.w, 0.5);
@@ -231,7 +262,9 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
     float dd = G.D.y * 0.11;
     float io = uQual.w > 3.5 ? ior + dd : (uQual.w > 2.5 ? ior - dd : ior);
     vec3 R = refract(I, n, 1.0 / io);
-    vec2 s = base + R.xy / max(-R.z, 0.05) * depth;
+    vec3 R0 = refract(I, n, 1.0 / ior);
+    vec2 s0 = base + R0.xy / max(-R0.z, 0.05) * depth;
+    vec2 s = capSplit(base + R.xy / max(-R.z, 0.05) * depth, s0, splitCap(G.D.y));
     vec2 code = vec2(s.x, s.y);
     float v = (uQual.w < 1.5 || uQual.w > 2.5) ? code.x : code.y;
     v = clamp(v + 8.0, 0.0, 4000.0);
@@ -243,9 +276,12 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
     vec3 Rg = refract(I, n, 1.0 / ior);
     vec3 Rb = refract(I, n, 1.0 / (ior + dd));
     vec2 sg = base + Rg.xy / max(-Rg.z, 0.05) * depth;
-    vec3 cr = ${below}(base + Rr.xy / max(-Rr.z, 0.05) * depth, G, 0.0);
+    // Near the vertical edge the three rays diverge without bound; cap the split so the
+    // fringe stays a thin rim (<= ~4 px at full strength) instead of separate colour copies.
+    float cap = splitCap(G.D.y);
+    vec3 cr = ${below}(capSplit(base + Rr.xy / max(-Rr.z, 0.05) * depth, sg, cap), G, 0.0);
     vec3 cg = ${below}(sg, G, 0.0);
-    vec3 cb = ${below}(base + Rb.xy / max(-Rb.z, 0.05) * depth, G, 0.0);
+    vec3 cb = ${below}(capSplit(base + Rb.xy / max(-Rb.z, 0.05) * depth, sg, cap), G, 0.0);
     col = vec3(cr.r, cg.g, cb.b);
     if (fr > 0.25) col += ${below}(sg, G, fr) - cg;
   } else {
@@ -347,7 +383,7 @@ void main() {
 `;
 
 export function buildFragment(sceneGLSL: string, maxShapes: number): string {
-  return HEADER(maxShapes) + '\n' + sceneGLSL + '\n' + GLASS_CORE + '\n' + COMPOSE;
+  return HEADER(maxShapes) + '\n' + sceneGLSL + '\n' + GLASS_CORE + '\n' + SPLIT + '\n' + COMPOSE;
 }
 
 /** Default scene: world only. */

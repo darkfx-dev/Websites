@@ -1,0 +1,95 @@
+/* ---------- Layout ---------- */
+.block {
+  padding: clamp(72px, 10vw, 140px) 0 0;
+}
+.block .stage {
+  margin: 36px auto 0;
+  max-width: 1120px;
+  border-radius: clamp(0px, 2.4vw, 32px);
+}
+@media (max-width: 1160px) {
+  .block .stage {
+    margin-left: clamp(0px, 2vw, 20px);
+    margin-right: clamp(0px, 2vw, 20px);
+  }
+}
+.foot {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 96px clamp(20px, 5vw, 48px) 64px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--white-40);
+}
+.foot a {
+  color: var(--white-60);
+}
+.skip:focus {
+  position: fixed !important;
+  width: auto;
+  height: auto;
+  clip: auto;
+  clip-path: none;
+  margin: 0;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--blue);
+  color: var(--white);
+  border-radius: 8px;
+}
+
+/* ---------- 1 · Hero ---------- */
+.hero {
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1100px;
+  cursor: default;
+}
+.hero-copy {
+  position: absolute !important;
+  left: clamp(20px, 7vw, 120px);
+  top: 50%;
+  transform: translateY(-46%);
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(50px, 11.4vw, 176px);
+  font-weight: 720;
+  letter-spacing: -0.052em;
+  line-height: 0.93;
+}
+.hl,
+.hbl {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+.hl {
+  padding-right: 0.06em;
+}
+.hero-body {
+  margin: clamp(20px, 3vw, 36px) 0 0;
+  font-size: clamp(14px, 1.35vw, 19px);
+  line-height: 1.55;
+  color: var(--white-60);
+}
+.prism,
+.sat {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  transform-origin: 50% 50%;
+}
+.prism {
+  touch-action: none;
+}
+.sat {
+  pointer-events: none;
+  border-radius: 50% !important;
+}
+[data-reduced-motion] .sat {
+  display: none;
+}

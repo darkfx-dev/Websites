@@ -29,7 +29,12 @@ export async function open(browser, url, vp = 'desktop', extra = {}) {
   page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
   await page.goto(BASE + url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => window.__glass && window.__glass.stages.length > 0, null, { timeout: 15000 });
+  try {
+    await page.waitForFunction(() => window.__glass && window.__glass.stages.length > 0, null, { timeout: 30000, polling: 100 });
+  } catch (e) {
+    console.error('page did not boot', url, vp, logs);
+    throw e;
+  }
   await page.waitForTimeout(300);
   page.logs = logs;
   return page;

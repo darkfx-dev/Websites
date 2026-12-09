@@ -1,3 +1,204 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>index</title></head>
-<body><script type="module" src="/src/pages/index.ts"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Refraction Study · glass that bends the page behind it</title>
+    <meta name="description" content="Six interface controls built on one refractive glass system: a prism over live text, a dialer keypad, a section selector, a volume control, a checkout and a yes/no choice." />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var frost = window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+        var solid = matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        try { solid = solid || localStorage.getItem('rs-solid') === '1'; } catch (e) {}
+        d.dataset.glass = solid ? 'solid' : frost ? 'frost' : 'solid';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip sr-only" href="#dial">Skip to the controls</a>
+    <header class="topbar">
+      <a class="brand" href="./">Refraction Study</a>
+      <nav aria-label="Pages">
+        <a href="./glass.html">Glass bench</a>
+        <a href="./gallery.html">Gallery</a>
+        <button class="toggle" role="switch" aria-checked="false" aria-label="Reduce transparency" data-solid-toggle><span class="t-long">Reduce transparency</span><span class="t-short" aria-hidden="true">Solid</span><span class="track" aria-hidden="true"></span></button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 1 · Hero prism over live text -->
+      <section class="stage hero" data-stage="hero" aria-labelledby="hero-title">
+        <div class="world"></div>
+        <div class="ui hero-copy gl-drawn">
+          <h1 id="hero-title" class="hero-title">
+            <span class="hl">Bend the</span>
+            <span class="hl">light behind</span>
+            <span class="hl">every touch.</span>
+          </h1>
+          <p class="hero-body">
+            <span class="hbl">A study in refractive interface material.</span>
+            <span class="hbl">Move the lens. Press and hold it.</span>
+            <span class="hbl">Watch the letters curve at the rim.</span>
+            <span class="hbl">Every control below runs on the same glass.</span>
+          </p>
+        </div>
+        <div class="g prism" role="img" aria-label="A glass prism that follows your pointer and bends the headline behind it. Press and hold to lift it."></div>
+        <div class="g sat sat1" aria-hidden="true"></div>
+        <div class="g sat sat2" aria-hidden="true"></div>
+      </section>
+
+      <!-- 2 · Dialer keypad -->
+      <section class="block" id="dial" aria-labelledby="dial-title">
+        <div class="section-head">
+          <p class="eyebrow">01 · Keypad</p>
+          <h2 id="dial-title">Keys that light from inside.</h2>
+          <p>Press a key and the glass lifts and lights. Slide across the grid and the light hands off through a liquid bridge. Hold 0 for plus. Type on your keyboard too.</p>
+        </div>
+        <div class="stage keypad-stage" data-stage="keypad">
+          <div class="world"></div>
+          <div class="ui keypad">
+            <div class="display">
+              <output class="digits" aria-live="polite" aria-label="Entered number"></output>
+              <button class="del" type="button" aria-label="Delete last digit" hidden></button>
+            </div>
+            <div class="keys" role="group" aria-label="Keypad">
+              <button class="g key" type="button" data-k="1" aria-label="1"><span class="kd gl-drawn">1</span><span class="kl gl-drawn">&nbsp;</span></button>
+              <button class="g key" type="button" data-k="2" aria-label="2, A B C"><span class="kd gl-drawn">2</span><span class="kl gl-drawn">ABC</span></button>
+              <button class="g key" type="button" data-k="3" aria-label="3, D E F"><span class="kd gl-drawn">3</span><span class="kl gl-drawn">DEF</span></button>
+              <button class="g key" type="button" data-k="4" aria-label="4, G H I"><span class="kd gl-drawn">4</span><span class="kl gl-drawn">GHI</span></button>
+              <button class="g key" type="button" data-k="5" aria-label="5, J K L"><span class="kd gl-drawn">5</span><span class="kl gl-drawn">JKL</span></button>
+              <button class="g key" type="button" data-k="6" aria-label="6, M N O"><span class="kd gl-drawn">6</span><span class="kl gl-drawn">MNO</span></button>
+              <button class="g key" type="button" data-k="7" aria-label="7, P Q R S"><span class="kd gl-drawn">7</span><span class="kl gl-drawn">PQRS</span></button>
+              <button class="g key" type="button" data-k="8" aria-label="8, T U V"><span class="kd gl-drawn">8</span><span class="kl gl-drawn">TUV</span></button>
+              <button class="g key" type="button" data-k="9" aria-label="9, W X Y Z"><span class="kd gl-drawn">9</span><span class="kl gl-drawn">WXYZ</span></button>
+              <button class="g key" type="button" data-k="*" aria-label="Star"><span class="kd ks gl-drawn">∗</span><span class="kl gl-drawn">&nbsp;</span></button>
+              <button class="g key" type="button" data-k="0" aria-label="0, hold for plus"><span class="kd gl-drawn">0</span><span class="kl kplus gl-drawn">+</span></button>
+              <button class="g key" type="button" data-k="#" aria-label="Pound"><span class="kd ks gl-drawn">#</span><span class="kl gl-drawn">&nbsp;</span></button>
+            </div>
+            <div class="call-row">
+              <button class="g tint-green call" type="button" aria-label="Call"><span class="call-icon gl-drawn"></span><span class="call-label" aria-hidden="true">Calling…</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · Section selector -->
+      <section class="block" id="sections" aria-labelledby="sel-title">
+        <div class="section-head">
+          <p class="eyebrow">02 · Selector</p>
+          <h2 id="sel-title">Color that follows the glass.</h2>
+          <p>Each icon turns blue exactly where the lens covers it, bent by the lens. Tap a section, or drag the lens and scrub the content below.</p>
+        </div>
+        <div class="stage selector-stage" data-stage="selector">
+          <div class="world"></div>
+          <div class="ui selector">
+            <div class="panels">
+              <div class="panel" role="tabpanel" id="p-home" aria-labelledby="t-home"><h3>Home</h3><p>Where you started. Glass floats above content and never hides it.</p></div>
+              <div class="panel" role="tabpanel" id="p-explore" aria-labelledby="t-explore"><h3>Explore</h3><p>Content slides with the lens, not with a timer. Drag slowly and watch it scrub.</p></div>
+              <div class="panel" role="tabpanel" id="p-studio" aria-labelledby="t-studio"><h3>Studio</h3><p>The lens stretches when it moves fast and settles with a small overshoot.</p></div>
+              <div class="panel" role="tabpanel" id="p-contact" aria-labelledby="t-contact"><h3>Contact</h3><p>Arrow keys move it, Home and End jump. Screen readers hear a tab list.</p></div>
+            </div>
+            <div class="g sel-bar" role="tablist" aria-label="Sections">
+              <button class="sel-tab" role="tab" id="t-home" aria-controls="p-home" aria-selected="true" tabindex="0" data-i="0"><span class="sel-ico gl-drawn" data-icon="home"></span><span class="sel-lab gl-drawn">Home</span></button>
+              <button class="sel-tab" role="tab" id="t-explore" aria-controls="p-explore" aria-selected="false" tabindex="-1" data-i="1"><span class="sel-ico gl-drawn" data-icon="explore"></span><span class="sel-lab gl-drawn">Explore</span></button>
+              <button class="sel-tab" role="tab" id="t-studio" aria-controls="p-studio" aria-selected="false" tabindex="-1" data-i="2"><span class="sel-ico gl-drawn" data-icon="studio"></span><span class="sel-lab gl-drawn">Studio</span></button>
+              <button class="sel-tab" role="tab" id="t-contact" aria-controls="p-contact" aria-selected="false" tabindex="-1" data-i="3"><span class="sel-ico gl-drawn" data-icon="contact"></span><span class="sel-lab gl-drawn">Contact</span></button>
+              <div class="g tint-blue sel-lens" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · Volume -->
+      <section class="block" id="volume" aria-labelledby="vol-title">
+        <div class="section-head">
+          <p class="eyebrow">03 · Volume</p>
+          <h2 id="vol-title">A thumb you can see through.</h2>
+          <p>The glass thumb bends the fill beneath it. The track swells under your finger, the icon draws its arcs as you cross each third, and the ends pull back like rubber.</p>
+        </div>
+        <div class="stage volume-stage" data-stage="volume">
+          <div class="world"></div>
+          <div class="ui volume">
+            <div class="spk" aria-hidden="true"></div>
+            <div class="vtrack focusable gl-ring" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent">
+              <div class="vrail gl-drawn"><div class="vfill"></div></div>
+              <div class="g vthumb" aria-hidden="true"></div>
+              <div class="g vbubble" aria-hidden="true"><span class="vroll"></span></div>
+            </div>
+            <div class="vkeys">
+              <button class="g vkey" type="button" data-dir="-1" aria-label="Volume down"><span class="vk-ico gl-drawn" data-icon="minus"></span></button>
+              <button class="g vkey" type="button" data-dir="1" aria-label="Volume up"><span class="vk-ico gl-drawn" data-icon="plus"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · Checkout -->
+      <section class="block" id="checkout" aria-labelledby="co-title">
+        <div class="section-head">
+          <p class="eyebrow">04 · Checkout</p>
+          <h2 id="co-title">Every state is a shape.</h2>
+          <p>The button becomes a spinner, the spinner becomes a check, the check becomes a receipt. A demo with fake items: no card fields, no payment, nothing leaves the page. Hold Shift while paying, or flip the switch, to see the failure path.</p>
+        </div>
+        <div class="stage checkout-stage" data-stage="checkout">
+          <div class="world"></div>
+          <div class="ui checkout">
+            <div class="card gl-drawn">
+              <h3 class="co-h">Order summary</h3>
+              <ul class="rows">
+                <li class="row"><span class="ri">Glass desk lamp</span><span class="rp">$64.00</span></li>
+                <li class="row"><span class="ri">Prism paperweight</span><span class="rp">$38.00</span></li>
+                <li class="row"><span class="ri">Lens cloth, two pack</span><span class="rp">$26.00</span></li>
+              </ul>
+              <div class="total"><span class="ti">Total</span><span class="tp">$128.00</span></div>
+            </div>
+            <button class="g tint-green pay" type="button"><span class="pay-label">Pay $128.00</span></button>
+            <svg class="co-spin" viewBox="0 0 80 80" aria-hidden="true"><circle class="co-arc" cx="40" cy="40" r="36" /></svg>
+            <svg class="co-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 12.6l3.5 3.5 7.4-7.6" /></svg>
+            <div class="g receipt" role="group" aria-label="Receipt" hidden>
+              <p class="rc-k">Order</p>
+              <p class="rc-n">RS-20481</p>
+              <ul class="rc-rows">
+                <li><span>Glass desk lamp</span><span>$64.00</span></li>
+                <li><span>Prism paperweight</span><span>$38.00</span></li>
+                <li><span>Lens cloth, two pack</span><span>$26.00</span></li>
+              </ul>
+              <div class="rc-total"><span>Paid</span><span>$128.00</span></div>
+              <button class="rc-done focusable" type="button">Done</button>
+            </div>
+            <button class="toggle fail-switch" type="button" role="switch" aria-checked="false"><span>Simulate failure</span><span class="track" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · Yes / No -->
+      <section class="block" id="choice" aria-labelledby="yn-title">
+        <div class="section-head">
+          <p class="eyebrow">05 · Choice</p>
+          <h2 id="yn-title">Green for yes, blue for no.</h2>
+          <p>The thumb mixes its tint as it travels. Labels brighten exactly where the glass covers them. A quick flick wins over a slow half-drag.</p>
+        </div>
+        <div class="stage pill-stage" data-stage="pill">
+          <div class="world"></div>
+          <div class="ui pillwrap">
+            <p class="pill-q" id="pill-q">Was this worth holding next to your phone?</p>
+            <div class="pill" role="radiogroup" aria-labelledby="pill-q">
+              <button class="pill-opt" type="button" role="radio" aria-checked="true" tabindex="0" data-v="1"><span class="pill-lab gl-drawn">Yes</span></button>
+              <button class="pill-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-v="0"><span class="pill-lab gl-drawn">No</span></button>
+              <div class="g pill-thumb" aria-hidden="true"></div>
+            </div>
+            <p class="pill-result" aria-live="polite"><span class="pr-roll"><span class="pr-line">You said yes</span></span></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Refraction Study. One glass system, drawn in WebGL over content the page owns. Original icons and type setting; not affiliated with any platform vendor.</p>
+      <p><a href="./glass.html">Glass bench</a> · <a href="./gallery.html">Gallery</a></p>
+    </footer>
+    <script type="module" src="/src/pages/index.ts"></script>
+  </body>
+</html>

@@ -56,7 +56,7 @@ export function drawTextEl(ctx: CanvasRenderingContext2D, el: HTMLElement, root:
   const text = el.textContent ?? '';
   if (!text.trim()) return;
   const s = getComputedStyle(el);
-  const r = rect ?? layoutRectIn(el, root);
+  const r = rect ?? rectIn(el, root);
   ctx.save();
   ctx.font = fontOf(el);
   ctx.fillStyle = color;

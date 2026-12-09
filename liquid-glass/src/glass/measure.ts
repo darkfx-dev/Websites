@@ -24,7 +24,7 @@ function decode(img: Img): Float32Array {
   return out;
 }
 
-function sdRoundBox(px: number, py: number, s: Shape): number {
+export function sdRoundBox(px: number, py: number, s: Shape): number {
   const hw = s.w / 2;
   const hh = s.h / 2;
   const r = Math.min(s.r, hw, hh);
@@ -105,33 +105,48 @@ export function measureBend(scene: GlassScene, s: Shape): BendReport {
  * high-contrast edge produces, along scanlines, inside the rim vs in the middle. A band pixel has
  * |R - B| > 48 (out of 255). Width = run length in CSS px; reported as the 90th percentile.
  */
-export function measureFringeImage(on: Img, s: Shape, rows: number[]): { rim: number; middle: number; samples: number } {
+export function measureFringeImage(on: Img, s: Shape, rows: number[], cols: number[] = []): { rim: number; middle: number; samples: number } {
   const rim = Math.min(s.rim, s.r, s.w / 2, s.h / 2);
   const dpr = on.dpr;
   const rimRuns: number[] = [];
   const midRuns: number[] = [];
-  for (const yy of rows) {
-    const j = Math.round(yy * dpr);
-    if (j < 0 || j >= on.h) continue;
+  // A run is only a fringe *width* when the scan crosses the rim, not when it runs along it,
+  // so rows count where the rim normal is mostly horizontal and columns where it is vertical.
+  const scan = (fixed: number, horizontal: boolean) => {
+    const n = horizontal ? on.w : on.h;
+    const f = Math.round(fixed * dpr);
+    if (f < 0 || f >= (horizontal ? on.h : on.w)) return;
     let run = 0;
     let runT = 0;
-    for (let i = 0; i < on.w; i++) {
-      const k = (j * on.w + i) * 4;
-      const px = (i + 0.5) / dpr;
-      const t = -sdRoundBox(px, yy, s);
+    let across = true;
+    for (let i = 0; i < n; i++) {
+      const k = (horizontal ? f * on.w + i : i * on.w + f) * 4;
+      const v = (i + 0.5) / dpr;
+      const px = horizontal ? v : fixed;
+      const py = horizontal ? fixed : v;
+      const t = -sdRoundBox(px, py, s);
       const col = t > 0.75 && Math.abs(on.data[k] - on.data[k + 2]) > 48;
       if (col) {
+        if (run === 0) {
+          const gx = sdRoundBox(px + 0.5, py, s) - sdRoundBox(px - 0.5, py, s);
+          const gy = sdRoundBox(px, py + 0.5, s) - sdRoundBox(px, py - 0.5, s);
+          const g = Math.hypot(gx, gy) || 1;
+          across = Math.abs(horizontal ? gx : gy) / g > 0.7;
+        }
         run++;
         runT = t;
       }
-      if ((!col || i === on.w - 1) && run > 0) {
+      if ((!col || i === n - 1) && run > 0) {
         const wpx = run / dpr;
-        if (runT <= rim + 1) rimRuns.push(wpx);
-        else if (runT > rim * 1.25) midRuns.push(wpx);
+        if (runT <= rim + 1) {
+          if (across) rimRuns.push(wpx);
+        } else if (runT > rim * 1.25) midRuns.push(wpx);
         run = 0;
       }
     }
-  }
+  };
+  for (const yy of rows) scan(yy, true);
+  for (const xx of cols) scan(xx, false);
   const pct = (a: number[], q: number) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))] : 0);
   return { rim: pct(rimRuns, 0.9), middle: pct(midRuns, 0.9), samples: rimRuns.length };
 }

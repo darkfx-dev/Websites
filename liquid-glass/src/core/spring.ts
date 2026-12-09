@@ -15,8 +15,8 @@ export interface Feel {
 // Tuned values. See notes/DECISIONS.md for the history behind them.
 export const FEEL = {
   smooth: { response: 0.5, damping: 1.0 },
-  snappy: { response: 0.38, damping: 0.86 },
-  bouncy: { response: 0.42, damping: 0.72 },
+  snappy: { response: 0.4, damping: 0.85 },
+  bouncy: { response: 0.45, damping: 0.7 },
   gentle: { response: 0.7, damping: 0.9 },
   // Utility feels built from the same physics.
   track: { response: 0.12, damping: 1.0 }, // finger catch-up, effectively instant
