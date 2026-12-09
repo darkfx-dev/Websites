@@ -862,6 +862,7 @@ const wave: Spec = {
     sl.setAttribute('aria-label', 'Playback position');
     sl.setAttribute('aria-valuemin', '0');
     sl.setAttribute('aria-valuemax', String(DUR));
+    sl.setAttribute('aria-valuenow', '42');
     s.sl = sl;
     s.out = t.add('p', 'tile-read', '0:00 / 2:30');
     let x0 = 0;
@@ -1114,6 +1115,7 @@ const level: Spec = {
     sl.setAttribute('aria-label', 'Tilt');
     sl.setAttribute('aria-valuemin', '-6');
     sl.setAttribute('aria-valuemax', '6');
+    sl.setAttribute('aria-valuenow', '0');
     s.sl = sl;
     s.out = t.add('p', 'tile-read', '0.0°');
     sl.addEventListener('pointermove', (e) => {
