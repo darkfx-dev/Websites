@@ -228,7 +228,7 @@ float focusRing(float d, float f) {
 `;
 
 const SPLIT = `
-float splitCap(float disp) { return 1.9 * min(disp, 1.3); }
+float splitCap(float disp) { return 1.6 * min(disp, 1.3); }
 vec2 capSplit(vec2 s, vec2 sg, float m);
 // Dispersion, sampled at five wavelengths (410, 470, 530, 590, 650 nm). The index follows
 // Cauchy's 1/lambda^2 law: n(lambda) = ior + dd * K, with K normalised so that
@@ -257,6 +257,13 @@ float rimReflect(float io, float sinA) {
   float cosT = sqrt(max(1.0 - s * s, 0.0));
   float F = F0 + (1.0 - F0) * pow(1.0 - cosT, 5.0);
   return mix(F, 1.0, smoothstep(0.93, 1.02, s));
+}
+// Brightness concentrated at the critical angle itself (the coloured edge of Snell's window):
+// grazing light from the whole hemisphere is folded into the critical direction, so each
+// wavelength peaks where its own critical angle is met. Peaks, not steps, give ordered bands.
+float criticalGlow(float io, float sinA) {
+  float s = io * sinA - 1.0;
+  return exp(-s * s / 0.012);
 }
 vec2 capSplit(vec2 s, vec2 sg, float m) {
   vec2 d = s - sg;
@@ -353,12 +360,16 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
   // into a spectrum; it spreads further at corners. Dispersion here is exaggerated about 2.5x
   // against real crown glass so the band is ~1-2 px wide instead of a quarter pixel.
   float sinA = length(n.xy);
-  float ddL = 0.11 * max(G.D.y, 0.3) * 2.5 * (1.0 + 0.9 * corner);
+  // The spread is gated on the dispersion setting (quality level 2 and the meter's reference
+  // pass get a white edge, so the meter sees the colour this adds).
+  float ddL = disp > 0.5 ? 0.11 * max(G.D.y, 0.3) * 5.0 * (1.0 + 0.9 * corner) : 0.0;
   float envL = (0.03 + 0.5 * lit + 0.1 * opp) * hs * (1.0 + 0.6 * corner);
-  vec3 refl = W0 * rimReflect(ior + ddL * K0, sinA) + W1 * rimReflect(ior + ddL * K1, sinA)
-            + W2 * rimReflect(ior + ddL * K2, sinA) + W3 * rimReflect(ior + ddL * K3, sinA)
-            + W4 * rimReflect(ior + ddL * K4, sinA);
-  col += refl * envL * (1.0 - hair);
+  // Mirror band (total internal reflection), kept dim so the edge is not a white frame.
+  float mirror = rimReflect(ior, sinA);
+  vec3 glow = W0 * criticalGlow(ior + ddL * K0, sinA) + W1 * criticalGlow(ior + ddL * K1, sinA)
+            + W2 * criticalGlow(ior + ddL * K2, sinA) + W3 * criticalGlow(ior + ddL * K3, sinA)
+            + W4 * criticalGlow(ior + ddL * K4, sinA);
+  col += (0.4 * mirror + 2.2 * glow) * envL * (1.0 - hair);
   // Specular glint: Blinn-Phong on the bevel toward the virtual light, sharp and white.
   vec3 L3 = normalize(vec3(L * 0.82, 0.57));
   vec3 Hv = normalize(L3 + vec3(0.0, 0.0, 1.0));

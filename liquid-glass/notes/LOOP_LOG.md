@@ -197,3 +197,16 @@ Ten pieces on the shared glass, each in its own stage. Physics first, as require
 - All at once (1280 × 5524 viewport, all six stages on screen and animating): JavaScript work per frame p50 0.7 ms, p95 5.9 ms. Frame interval p95 is 17.6 s, which is SwiftShader drawing 7 MP of shader per frame in software; it says nothing about a GPU.
 - Cross-browser: only Chromium exists on this machine (the Playwright install for Firefox and WebKit is not available here), so Safari and Firefox are **UNVERIFIED**. The glass is plain WebGL 1 with no extensions and the levels fall back by rendered probe, so the expected difference is the quality level each picks, not missing features.
 - Action: resting labels to 85 % white in the shader and the CSS fallback; keypad keys drop the aria-label override and expose "2 ABC" from their own text; sliders get an initial `aria-valuenow`.
+
+## Optics upgrade (after the gallery, on request)
+
+Request: more realistic glass physics and a better rainbow at the prism's corners.
+
+### Iteration 1 — spectral refraction, Fresnel / TIR rim light, specular, thickness tint
+- Measurements (hero prism, desktop): rainbow geometric 1.51 px rim / 0 middle, band 4.5 px · bending unchanged (rim 39.4 px, middle warp 0.04) · halo 0 · highlight lit 155 vs opposite 47 · palette 0 bad of 1.25 M.
+- Defects: **major** the corner showed a white band with one blue line inside it, not a rainbow (`captures/optics/corner-step-model.png`): modelling each wavelength's reflection as a step at its critical angle only peels off the short wavelengths, so the transition reads white → cyan → blue · **major** refraction band 4.5 px, over the 4 px ceiling (five wavelengths spread colour wider than three) · **minor** the rim spectrum ignored the dispersion setting, so quality level 2 and the meter's reference pass both showed it and the meter could not see it.
+- Action: each wavelength now *peaks* at its own critical angle (the coloured edge of Snell's window seen from underwater), which gives ordered bands, red outside to violet inside; the mirror band stays as a dim white base; refraction cap 1.9 → 1.6 px per unit strength; the rim spectrum is off when dispersion is off.
+
+### Iteration 2
+- Measurements: rainbow geometric 1.25 px rim / 0 middle, band 4.0 px · highlight 87 vs 30 · halo 0 · palette 0 bad · `captures/optics/corner-critical-glow.png`: a full red-to-violet band on the lit corner, fading along the sides, a fainter one on the opposite corner.
+- Result: rainbow inside 1–4 px (at the ceiling); the corner reads as a spectrum.

@@ -112,6 +112,10 @@ export function boot(): void {
       st.flush();
       const sc = st.scene;
       const keep = blank >= 0 ? sc.texSrc[blank] : null;
+      // With the text drawn by the glass itself, find its ink (frame with text minus frame
+      // without) and judge only the background within 2 px of a glyph: a label's line box can
+      // reach over a rim highlight that no letter touches.
+      const withText = blank === 0 || blank === 1 ? sc.read({ glass: true, rect }) : null;
       if (blank === 0 || blank === 1) sc.setTexture(blank, null);
       const img = sc.read({ glass: true, rect });
       if (blank === 0 || blank === 1) sc.setTexture(blank, keep);
@@ -123,7 +127,30 @@ export function boot(): void {
       const L = (r: number, g: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
       const ratios: number[] = [];
       const [tr, tg, tb, ta] = rgba;
+      let near: Uint8Array | null = null;
+      if (withText) {
+        const W = img.w;
+        const H = img.h;
+        const ink = new Uint8Array(W * H);
+        let any = false;
+        for (let i = 0; i < W * H; i++) {
+          const k = i * 4;
+          const d = Math.abs(withText.data[k] - img.data[k]) + Math.abs(withText.data[k + 1] - img.data[k + 1]) + Math.abs(withText.data[k + 2] - img.data[k + 2]);
+          if (d > 24) (ink[i] = 1), (any = true);
+        }
+        if (any) {
+          const r = Math.max(1, Math.round(2 * img.dpr));
+          near = new Uint8Array(W * H);
+          for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+              if (!ink[y * W + x]) continue;
+              for (let j = Math.max(0, y - r); j <= Math.min(H - 1, y + r); j++)
+                for (let i = Math.max(0, x - r); i <= Math.min(W - 1, x + r); i++) near[j * W + i] = 1;
+            }
+        }
+      }
       for (let k = 0; k < img.data.length; k += 4) {
+        if (near && !near[k >> 2]) continue;
         const br = img.data[k];
         const bg = img.data[k + 1];
         const bb = img.data[k + 2];
