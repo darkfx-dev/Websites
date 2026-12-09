@@ -27,7 +27,7 @@ vec3 sceneBackdrop(vec2 p) {
   // Resting labels: near-white at 55 %, except under the thumb, where the covered copy on top
   // replaces them (seen through the glass they would ghost beside it).
   vec2 ps = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
-  float a = tex1(p).a * 0.55 * (1.0 - clamp(0.5 - thumbSD(ps) * uDpr, 0.0, 1.0));
+  float a = tex1(p).a * 0.85 * (1.0 - clamp(0.5 - thumbSD(ps) * uDpr, 0.0, 1.0));
   return mix(c, WHITE, a);
 }
 vec4 sceneInner(vec2 p, float level, float tag) { return vec4(0.0); }

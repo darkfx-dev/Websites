@@ -64,7 +64,7 @@ vec4 sceneOverlay(vec2 p, float level, float dNext) {
   vec2 q = p + lensN(p) * uS[1].w * near * near;
   float m = tex1(q).a;
   vec3 col = mix(WHITE, BLUE, 0.15 * near);
-  float a = m * 0.6;
+  float a = m * 0.85;
   return vec4(col * a, a);
 }
 `;
