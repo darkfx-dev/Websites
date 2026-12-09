@@ -311,7 +311,7 @@ const pass: Spec = {
       if (s.typed.length >= 4) s.typed = '';
       if (s.typed.length === 0) s.fill.forEach((f: Spring) => f.to(0, FEEL.quick));
       s.typed += d;
-      s.fill[s.typed.length - 1].to(1, FEEL.bouncy);
+      s.fill[s.typed.length - 1].to(1, FEEL.bouncy).kick(9);
       s.out.textContent = `${s.typed.length} of 4`;
       if (s.typed.length === 4) {
         if (s.typed === CODE) {
@@ -758,6 +758,7 @@ const badge: Spec = {
       {
         down(p) {
           if (s.count === 0) return false;
+          s.size.to(1.18, FEEL.quick).kick(4); // the press shows on the next frame
           ox = s.x.x - p.x;
           oy = s.y.x - p.y;
         },
@@ -773,6 +774,7 @@ const badge: Spec = {
           if (!s.torn) s.k.set(34 + d * 0.32);
         },
         up() {
+          if (!s.torn) s.size.to(1, FEEL.bouncy);
           if (s.torn) evaporate();
           else {
             s.x.to(s.hx, FEEL.bouncy);
@@ -1119,10 +1121,11 @@ const level: Spec = {
     s.sl = sl;
     s.out = t.add('p', 'tile-read', '0.0°');
     sl.addEventListener('pointermove', (e) => {
-      s.tilt.to(clamp((t.local(e).x / t.w) * 2 - 1, -1, 1));
+      s.aim = clamp((t.local(e).x / t.w) * 2 - 1, -1, 1);
+      s.tilt.to(s.aim);
       t.wake();
     });
-    sl.addEventListener('pointerleave', () => (s.tilt.to(0), t.wake()));
+    sl.addEventListener('pointerleave', () => ((s.aim = 0), s.tilt.to(0), t.wake()));
     sl.addEventListener('keydown', (e) => {
       const d = { ArrowRight: 1 / 6, ArrowLeft: -1 / 6, Home: -99 }[e.key];
       if (d === undefined) return;
@@ -1172,7 +1175,8 @@ const level: Spec = {
     const v = Math.abs(s.x.v);
     const bw = s.bw * (1 - squash) * (1 + (prefs.reducedMotion ? 0 : Math.min(0.12, v / 3000)));
     return [
-      makeShape('regular', { x: s.cx, y: s.cy, w: s.vw, h: s.vh, r: 999, rim: 12, depth: 10, frost: 0.8, fill: 0.03, tint: G, tintAmt: 0.08 }),
+      // The vial's highlight swings toward the pointer at once: light answers before the bubble moves.
+      makeShape('regular', { x: s.cx, y: s.cy, w: s.vw, h: s.vh, r: 999, rim: 12, depth: 10, frost: 0.8, fill: 0.03, tint: G, tintAmt: 0.08, hlOff: 0.9 * (s.aim ?? 0) }),
       makeShape('clear', { x, y: s.cy, w: bw, h: 34 * (1 + squash * 0.4), r: 999, level: 2, mag: 1.12, rim: 10, depth: 12, disp: 0.8, shadow: 0.1 }),
     ];
   },

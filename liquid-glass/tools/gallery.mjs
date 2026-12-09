@@ -25,7 +25,7 @@ const ACT = {
   slide: { kind: 'drag', from: [0.27, 0.47], to: [0.55, 0.47], hold: true },
   badge: { kind: 'drag', from: 'badge', by: [70, -30], hold: true },
   scrub: { kind: 'drag', from: [0.3, 0.47], to: [0.6, 0.47], hold: true },
-  reorder: { kind: 'drag', from: [0.5, 0.33], to: [0.5, 0.6], hold: true },
+  reorder: { kind: 'drag', from: [0.5, 0.41], to: [0.5, 0.68], hold: true },
   level: { kind: 'hover', at: [0.92, 0.5] },
 };
 

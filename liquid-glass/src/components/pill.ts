@@ -210,7 +210,7 @@ class PillPart implements Part {
     const g = this.geom();
     const L = clamp(this.lift.x, -0.2, 1.2);
     const k = this.t();
-    const G = PALETTE.green;
+    const G = PALETTE.dgreen;
     const B = PALETTE.blue;
     Object.assign(this.shape, {
       x: g.x,
@@ -222,7 +222,7 @@ class PillPart implements Part {
       // Pressed: closer to clear glass, and it bends harder.
       tintAmt: 0.2 - 0.08 * L,
       frost: Math.max(0, 1.0 - 0.9 * L),
-      fill: 0.04 * (1 - L),
+      fill: 0.02 * (1 - L),
       depth: 12 + 10 * L,
       rim: 11 + 5 * L,
       mag: 1.04 + 0.08 * L,

@@ -98,7 +98,7 @@ class SelectorPart implements Part {
   lensShape: Shape = makeShape('clear', {
     level: 2,
     tint: PALETTE.blue,
-    tintAmt: 0.18,
+    tintAmt: 0.1,
     mag: 1.05,
     rim: 9,
     depth: 12,
@@ -178,7 +178,7 @@ class SelectorPart implements Part {
     const size = Math.min(this.h * 0.5, 300);
     wl.ctx.font = `700 ${size}px "Inter Variable", Inter, sans-serif`;
     if ('letterSpacing' in wl.ctx) (wl.ctx as unknown as { letterSpacing: string }).letterSpacing = `${-0.045 * size}px`;
-    wl.ctx.fillStyle = 'rgba(10, 132, 255, 0.13)';
+    wl.ctx.fillStyle = 'rgba(10, 132, 255, 0.09)';
     wl.ctx.textBaseline = 'middle';
     const by = b.y + b.h / 2;
     let x = 24;

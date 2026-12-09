@@ -1,0 +1,599 @@
+{
+  "sizes": {
+    "desktop": {
+      "stages": {
+        "hero": {
+          "palette": {
+            "bad": 0,
+            "total": 1253086,
+            "worst": null
+          },
+          "contrast": [
+            {
+              "text": "Bend the",
+              "drawn": true,
+              "size": 164.16,
+              "alpha": 1,
+              "worst": 17.45,
+              "p1": 17.74,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "light behind",
+              "drawn": true,
+              "size": 164.16,
+              "alpha": 1,
+              "worst": 1,
+              "p1": 13.11,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "every touch.",
+              "drawn": true,
+              "size": 164.16,
+              "alpha": 1,
+              "worst": 1.37,
+              "p1": 16.85,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "A study in refractive in",
+              "drawn": true,
+              "size": 19,
+              "alpha": 0.6,
+              "worst": 6.72,
+              "p1": 6.73,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Move the lens. Press and",
+              "drawn": true,
+              "size": 19,
+              "alpha": 0.6,
+              "worst": 6.71,
+              "p1": 6.73,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Watch the letters curve ",
+              "drawn": true,
+              "size": 19,
+              "alpha": 0.6,
+              "worst": 6.69,
+              "p1": 6.74,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Every control below runs",
+              "drawn": true,
+              "size": 19,
+              "alpha": 0.6,
+              "worst": 6.69,
+              "p1": 6.7,
+              "need": 4.5,
+              "pass": true
+            }
+          ],
+          "worstContrast": 6.7,
+          "failing": []
+        },
+        "keypad": {
+          "palette": {
+            "bad": 0,
+            "total": 736208,
+            "worst": null
+          },
+          "contrast": [
+            {
+              "text": "1",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 16.56,
+              "p1": 16.58,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "2",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 14.76,
+              "p1": 14.76,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "ABC",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 6.33,
+              "p1": 6.33,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "3",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 16.88,
+              "p1": 16.88,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "DEF",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 6.4,
+              "p1": 6.61,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "4",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 14.01,
+              "p1": 14.02,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "GHI",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 6.34,
+              "p1": 6.34,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "5",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 16.88,
+              "p1": 17,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "JKL",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 7.07,
+              "p1": 7.07,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "6",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 14.21,
+              "p1": 14.23,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "MNO",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 6.36,
+              "p1": 6.4,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "7",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 14.21,
+              "p1": 14.23,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "PQRS",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 6.29,
+              "p1": 6.29,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "8",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 16.91,
+              "p1": 16.91,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "TUV",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 7.04,
+              "p1": 7.04,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "9",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 14.12,
+              "p1": 14.28,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "WXYZ",
+              "drawn": true,
+              "size": 10,
+              "alpha": 0.62,
+              "worst": 6.27,
+              "p1": 6.32,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "*",
+              "drawn": true,
+              "size": 40,
+              "alpha": 1,
+              "worst": 16.67,
+              "p1": 16.78,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "0",
+              "drawn": true,
+              "size": 34,
+              "alpha": 1,
+              "worst": 13.57,
+              "p1": 13.61,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "+",
+              "drawn": true,
+              "size": 14,
+              "alpha": 0.62,
+              "worst": 6.67,
+              "p1": 6.67,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "#",
+              "drawn": true,
+              "size": 40,
+              "alpha": 1,
+              "worst": 15.99,
+              "p1": 16.12,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "Calling…",
+              "drawn": true,
+              "size": 17,
+              "alpha": 1,
+              "worst": 6.82,
+              "p1": 8.82,
+              "need": 4.5,
+              "pass": true
+            }
+          ],
+          "worstContrast": 6.29,
+          "failing": []
+        },
+        "selector": {
+          "palette": {
+            "bad": 0,
+            "total": 607486,
+            "worst": null
+          },
+          "contrast": [
+            {
+              "text": "Home",
+              "drawn": false,
+              "size": 48,
+              "alpha": 1,
+              "worst": 17.32,
+              "p1": 17.47,
+              "need": 3,
+              "pass": true
+            },
+            {
+              "text": "Where you started. Glass",
+              "drawn": false,
+              "size": 16,
+              "alpha": 0.6,
+              "worst": 6.74,
+              "p1": 6.76,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Home",
+              "drawn": true,
+              "size": 11,
+              "alpha": 1,
+              "worst": 3.02,
+              "p1": 3.03,
+              "need": 4.5,
+              "pass": false
+            },
+            {
+              "text": "Explore",
+              "drawn": true,
+              "size": 11,
+              "alpha": 0.85,
+              "worst": 10.48,
+              "p1": 10.57,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Studio",
+              "drawn": true,
+              "size": 11,
+              "alpha": 0.85,
+              "worst": 10.92,
+              "p1": 10.94,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Contact",
+              "drawn": true,
+              "size": 11,
+              "alpha": 0.85,
+              "worst": 10.78,
+              "p1": 10.79,
+              "need": 4.5,
+              "pass": true
+            }
+          ],
+          "worstContrast": 3.03,
+          "failing": [
+            {
+              "text": "Home",
+              "drawn": true,
+              "size": 11,
+              "alpha": 1,
+              "worst": 3.02,
+              "p1": 3.03,
+              "need": 4.5,
+              "pass": false
+            }
+          ]
+        },
+        "volume": {
+          "palette": {
+            "bad": 0,
+            "total": 464228,
+            "worst": null
+          },
+          "contrast": [],
+          "worstContrast": 99,
+          "failing": []
+        },
+        "checkout": {
+          "palette": {
+            "bad": 0,
+            "total": 748116,
+            "worst": null
+          },
+          "contrast": [
+            {
+              "text": "Order summary",
+              "drawn": true,
+              "size": 15,
+              "alpha": 1,
+              "worst": 18.05,
+              "p1": 18.05,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Glass desk lamp",
+              "drawn": true,
+              "size": 15,
+              "alpha": 0.72,
+              "worst": 9.44,
+              "p1": 9.44,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "$64.00",
+              "drawn": true,
+              "size": 15,
+              "alpha": 1,
+              "worst": 18.05,
+              "p1": 18.05,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Prism paperweight",
+              "drawn": true,
+              "size": 15,
+              "alpha": 0.72,
+              "worst": 9.44,
+              "p1": 9.44,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "$38.00",
+              "drawn": true,
+              "size": 15,
+              "alpha": 1,
+              "worst": 18.05,
+              "p1": 18.05,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Lens cloth, two pack",
+              "drawn": true,
+              "size": 15,
+              "alpha": 0.72,
+              "worst": 9.44,
+              "p1": 9.44,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "$26.00",
+              "drawn": true,
+              "size": 15,
+              "alpha": 1,
+              "worst": 18.05,
+              "p1": 18.05,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Total",
+              "drawn": true,
+              "size": 15,
+              "alpha": 0.72,
+              "worst": 9.44,
+              "p1": 9.44,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "$128.00",
+              "drawn": true,
+              "size": 17,
+              "alpha": 1,
+              "worst": 18.05,
+              "p1": 18.05,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Pay $128.00",
+              "drawn": false,
+              "size": 17,
+              "alpha": 1,
+              "worst": 8.74,
+              "p1": 8.87,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Simulate failure",
+              "drawn": false,
+              "size": 13,
+              "alpha": 0.6,
+              "worst": 6.17,
+              "p1": 6.21,
+              "need": 4.5,
+              "pass": true
+            }
+          ],
+          "worstContrast": 6.21,
+          "failing": []
+        },
+        "pill": {
+          "palette": {
+            "bad": 0,
+            "total": 466656,
+            "worst": null
+          },
+          "contrast": [
+            {
+              "text": "Was this worth holding n",
+              "drawn": false,
+              "size": 17,
+              "alpha": 1,
+              "worst": 14.63,
+              "p1": 15.31,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Yes",
+              "drawn": true,
+              "size": 17,
+              "alpha": 1,
+              "worst": 1,
+              "p1": 2.64,
+              "need": 4.5,
+              "pass": false
+            },
+            {
+              "text": "No",
+              "drawn": true,
+              "size": 17,
+              "alpha": 0.85,
+              "worst": 9.23,
+              "p1": 9.35,
+              "need": 4.5,
+              "pass": true
+            },
+            {
+              "text": "Answer: yes",
+              "drawn": false,
+              "size": 15,
+              "alpha": 0.72,
+              "worst": 9.15,
+              "p1": 9.28,
+              "need": 4.5,
+              "pass": true
+            }
+          ],
+          "worstContrast": 2.64,
+          "failing": [
+            {
+              "text": "Yes",
+              "drawn": true,
+              "size": 17,
+              "alpha": 1,
+              "worst": 1,
+              "p1": 2.64,
+              "need": 4.5,
+              "pass": false
+            }
+          ]
+        }
+      },
+      "logs": [
+        "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+      ],
+      "overflowX": 0
+    }
+  }
+}
