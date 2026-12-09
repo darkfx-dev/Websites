@@ -84,3 +84,38 @@ Script: `node tools/selector.mjs <iter> desktop|phone`. A 520 × 72 regular-glas
 - Measurements (desktop, `captures/selector/iter1/measure-desktop.json`): blue share vs true overlap: 0 → 0.1 %, 25 → 3.9 %, 50 → 50.8 %, 75 → 85.2 %, 100 → 99.3 % (errors −21.1 and +10.2 points at 25 / 75) · anticipation: blue share 0.1 % at 20 px gap, 0.7 % at 6 px, 2.0 % at contact, 2.2 % at 1 px overlap (no jump at contact) · tap Home → Contact: peak stretch +11.9 % wide / −6.0 % tall at 192 ms, arrival overshoot 2.4 px, index 3 · drag: lens follows the finger with 0 px error on all 10 sampled moves, lifts to 1.09× · rubber band: finger 120 px past the first tab, lens 48 px past · keyboard: Right/Right/Home/End/Left land on 2/3/0/3/2 with `aria-selected` and roving focus · reduced motion: lens at target 752 px within 120 ms · palette 0 off-palette of 607 k.
 - Defects (ranked): **blocker** the blue labels were sampled through the lens's magnifier, which hides whatever sits under its rim; at 25 % overlap the covered part of the icon vanished instead of turning blue, at 75 % the rim stretched a second, oversized blue copy over the icon (`desktop-overlap-25.png`, `-75.png`) · **major** halfway through a drag the two panels' body text lay on top of each other at 37 % opacity each (`desktop-drag-mid.jpg`), because a panel only slid 42 % of its width · **major (metric)** the bar's "middle warp" of 17.6 px and middle rainbow 5.2 px were the lens: the bending meter scored the level-2 lens as the bar's interior.
 - Action: labels are read at the screen position, clipped to the lens's exact shape, and bent by their own rim ripple (2.4 px, zero at the outer edge and at the rim's inner side, so no ink crosses the clip line) plus a 1.1× zoom that only exists while the lens is lifted · panels slide a full width and fade out by 70 % of a step · bending meter skips pixels within 3 px of other glass (bar after fix: rim 4.8 px, middle warp 0.04 px).
+
+### Iteration 2
+- Measurements (`captures/selector/iter2/`): blue share vs overlap 0 → 0.1, 25 → 23.0 (−2.0), 50 → 60.1 (+10.1), 75 → 86.8 (+11.8), 100 → 99.9 · anticipation 0.1 % at 20 px → 2.1 % at contact → 4.1 % at 1 px in, no jump · panels at mid-drag 0.3 opacity each, a full width apart (no overlapping text) · bar rim 6.84 px, middle warp 0.04 px with the corrected meter · travel stretch +11.9 % / −6.0 %, drag error 0 px, rubber band 48 px for 120 px of finger.
+- Defects (ranked): **major** at 50 / 75 % the uncovered half of the icon sits inside the 12 px anticipation zone and keeps its 15 % blue glow, so the measured blue share runs 10–12 points over the covered share; the glow is meant to lead up to contact, not to persist after it · **major (metric)** the lens's own bending now read 0, because the new "ignore other glass" rule masked the whole lens behind the bar it sits on · **minor (test)** the flick test moved 72 px, already nearer Explore, so it could not tell projection from nearest-tab snapping.
+- Action: glow fades out as the lens covers that tab's icon (0 → 12 % horizontal cover, per tab, from a uniform) · a shape is masked only by glass on its own level or above · flick test now ends 56 px out (nearer Home) at 875 px/s; only the projected throw lands on Explore.
+
+## 4 · Volume (`index.html` fourth section, `src/components/volume.ts`)
+
+Script: `node tools/volume.mjs <iter> desktop|phone`. A 454 px track drawn in the scene, a 56 × 36 clear thumb (rim 13, depth 16, 1.12×) and two regular-glass step keys.
+
+### Iteration 1
+- Measurements (`captures/volume/iter1/measure-desktop.json`): thumb rim bend 13.9 px (7.1 at 2 px in), middle warp 0.04 px · rainbow 1.44 px rim / 0 middle, band 0.5 px · halo 0 · highlight 74 vs 30 · fill edge displaced 1.65 px inside the thumb at rest, 2.62 px pressed, nothing outside · press: thumb 56 → 64 px (1.15×), track 8 → 10.7 px (1.34×) at 250 ms; release dips to −4.6 % · icon arcs 0/1/2/3 at 0/20/50/90 %, slash only at 0 · pulse on band crossing peaks 0.089 and settles in ~280 ms · key hold: first repeat 390 ms, gaps 200 → 60 ms · keyboard ±1 step, PageUp/Down ±10 %, Home 0, End 100 · reduced motion lands on target with no lift · palette 0 bad of 464 k.
+- Defects (ranked): **major** the press moved the thumb 0.23 px on the first frame (lift 2.7 % at 16 ms on the snappy spring); the response is technically there and practically invisible · **major** over-drag squeeze lagged the finger: 24 px past the end gave 1.2 px of squeeze because it rode the snappy spring, so the squeeze arrived after the hand stopped · **minor** the resting thumb reads as a dark lozenge next to the frosted keys; kept, it is clear glass over a dark track.
+- Action: press-in uses the quick feel (same as the keypad); squeeze tracks the finger while dragging and springs back bouncy on release.
+
+## 5 · Checkout (`index.html` fifth section, `src/components/checkout.ts`)
+
+Script: `node tools/checkout.mjs <iter> desktop|phone`.
+
+### Iteration 0 (mount)
+- **blocker** the pay button's label rendered 370 px right and 100 px below the glass: geometry is in stage coordinates while the button, spinner, check and receipt are positioned inside the UI box. Fixed before the first capture by subtracting the box offset in every DOM write.
+
+### Iteration 1
+- Measurements (`captures/checkout/iter1/`): rest rim bend 8.0 px, rainbow 1.07 px / 0, halo 0, highlight 95 vs 65 · press squashes 2.7 % and glows · a press while processing squashes only 0.8 % and stays aria-disabled · success swells to 68 px and settles at 64 (bouncy), check drawn, spark dispersion 1.36, wash ring to 550 px · receipt opens, focus moves to Done · failure: 3 swings, peak 13 px, then idle with a blue tint and "Try again" (no red: palette 0 bad in every state) · Shift-click fails, a click during success jumps to the receipt, Escape closes it · reduced motion: no shake, 120 ms tweens · live region heard: Processing payment / Payment complete / Receipt… / Payment failed / Try again.
+- Defects (ranked): **major** after Done, focus stayed on the hidden Done button: `done()` focused the pay button while it was still `visibility: hidden` from the open receipt, and focus() on a hidden element fails silently · **minor (test)** the receipt top-edge series was empty: the 1.7 s window ended before processing (1.6 s) plus success had finished.
+- Action: the pay button is made visible before focusing; the series window is 3.4 s.
+
+## 6 · Yes / No (`index.html` sixth section, `src/components/pill.ts`)
+
+Script: `node tools/pill.mjs <iter> desktop|phone`.
+
+### Iteration 1
+- Measurements (`captures/pill/iter1/`): thumb tint hue at the Yes end 135.1° (green 134.9°), at the No end 210.2° (blue 210.1°), midway 180.6° · rest rim bend 9.9 px, rainbow 1.13 px / 0, halo 0, highlight 112 vs 80 · tap travel stretch 7.6 %, overshoot 0.66 px · press 1.15×, clearer (tint 0.12, frost 0.13), deeper · slow drag past the middle lands Yes, slow 40 % drag stays, quick 30 % flick flips to No · arrows and Space move and select, radiogroup labelled · reduced motion lands on target.
+- Defects (ranked): **blocker** labels do not brighten where the thumb covers them: bright share 0 / 8 / 16 / 47 % at 25 / 50 / 75 / 86 % cover. Same cause as the selector: the label was sampled through the thumb's magnifier, which hides what sits under the rim · **minor** "You said yes" showed before anyone had said anything.
+- Action: covered labels read at the screen position with their own rim ripple, clipped to the thumb's exact shape · result line reads "Answer: yes / no".

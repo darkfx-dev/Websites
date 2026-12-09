@@ -36,7 +36,7 @@ export function boot(): void {
       const saved = sc.shapes[idx].stretch;
       sc.shapes[idx].stretch = 0;
       const sh = { ...sc.shapes[idx] };
-      const bend = measureBend(sc, sh, sc.shapes.filter((_, j) => j !== idx));
+      const bend = measureBend(sc, sh, sc.shapes.filter((o, j) => j !== idx && o.level >= sh.level));
       const on = sc.read({ glass: true });
       const off = sc.read({ glass: false });
       const ref = sc.read({ glass: true, disp: false });

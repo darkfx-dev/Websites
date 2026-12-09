@@ -71,7 +71,7 @@ if (true) {
   await shot(page, `${dir}/${vp}-processing-card.jpg`, box);
   // 4 · Success.
   let firstSuccess = null;
-  const suc = await series(1700, 25, async (s) => {
+  const suc = await series(3400, 25, async (s) => {
     if (s.state === 'success' && !firstSuccess) firstSuccess = s.t;
   });
   const sOnly = suc.filter((s) => s.state === 'success');

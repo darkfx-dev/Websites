@@ -29,8 +29,21 @@ vec3 sceneBackdrop(vec2 p) {
   return mix(c, WHITE, a);
 }
 // Bright labels, clipped to the thumb and bent by it.
+// The covered part of a label is read at its screen position, clipped to the thumb's exact shape,
+// so it brightens exactly where the glass covers it (sampling through the magnifier would hide
+// the sliver under the rim). A ripple across the rim, zero at both of its sides, bends it.
+// uS[2].z: rim width, uS[2].w: ripple px.
 vec4 sceneInner(vec2 p, float level, float tag) {
-  float a = tex1(p).a * fillAA(thumbSD(p));
+  vec2 ps = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+  float din = -thumbSD(ps);
+  float clip = clamp(0.5 + din * uDpr, 0.0, 1.0);
+  if (clip <= 0.0) return vec4(0.0);
+  vec2 e = vec2(0.75, 0.0);
+  vec2 n = vec2(thumbSD(ps + e.xy) - thumbSD(ps - e.xy), thumbSD(ps + e.yx) - thumbSD(ps - e.yx));
+  n = length(n) > 1e-4 ? normalize(n) : vec2(0.0);
+  float rimW = max(uS[2].z, 1.0);
+  vec2 q = ps - n * uS[2].w * sin(3.14159 * clamp(din / rimW, 0.0, 1.0));
+  float a = tex1(q).a * clip;
   return vec4(WHITE * a, a);
 }
 vec4 sceneOverlay(vec2 p, float level, float dNext) { return vec4(0.0); }
@@ -127,7 +140,7 @@ class PillPart implements Part {
       o.tabIndex = on ? 0 : -1;
     });
     if (opts.focus) this.opts[v === 1 ? 0 : 1].focus();
-    if (changed) this.setResult(v === 1 ? 'You said yes' : 'You said no', !!opts.silent);
+    if (changed) this.setResult(v === 1 ? 'Answer: yes' : 'Answer: no', !!opts.silent);
   }
 
   setResult(text: string, silent: boolean): void {
@@ -230,6 +243,8 @@ class PillPart implements Part {
     P[7] = g.h / 2;
     P[8] = g.h / 2;
     P[9] = k;
+    P[10] = this.shape.rim;
+    P[11] = 2.0;
   }
 }
 

@@ -319,6 +319,8 @@ class CheckoutPart implements Part {
     if (this.state !== 'receipt') return;
     this.tint.to(0, FEEL.snappy);
     this.enter('idle');
+    // The button is hidden while the receipt is open; focus() on a hidden element silently fails.
+    this.payEl.style.visibility = 'visible';
     this.payEl.focus({ preventScroll: true });
   }
 

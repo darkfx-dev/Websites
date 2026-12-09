@@ -217,9 +217,10 @@ if (vp.startsWith('desktop')) {
   await page.mouse.move(xs, by);
   await page.mouse.down();
   await advance(page, 60);
-  for (let i = 1; i <= 4; i++) { await page.mouse.move(xs + i * 18, by); await advance(page, 16); }
+  // 56 px in 64 ms ends nearer Home; only the projected throw reaches Explore.
+  for (let i = 1; i <= 4; i++) { await page.mouse.move(xs + i * 14, by); await advance(page, 16); }
   await page.mouse.up();
-  R.flickFingerEnd = +(4 * 18).toFixed(0);
+  R.flickFingerEnd = 56;
   await advance(page, 700);
   R.indexAfterFlick = await page.evaluate(() => window.__glass.stage('selector').part.index);
 

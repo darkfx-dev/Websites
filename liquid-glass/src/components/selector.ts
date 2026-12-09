@@ -56,6 +56,11 @@ vec4 sceneInner(vec2 p, float level, float tag) {
 vec4 sceneOverlay(vec2 p, float level, float dNext) {
   if (level < 0.5 || level > 1.5) return vec4(0.0);
   float near = 1.0 - smoothstep(0.0, 12.0, dNext);
+  // Anticipation only: once the lens covers this tab's icon the glow hands over to the clip.
+  // uS[1].z: left edge of the tab grid, uS[2].w: tab width, uS[3]: covered share per tab.
+  float ti = floor((p.x - uS[1].z) / max(uS[2].w, 1.0));
+  float ov = ti < 0.5 ? uS[3].x : ti < 1.5 ? uS[3].y : ti < 2.5 ? uS[3].z : uS[3].w;
+  near *= 1.0 - smoothstep(0.0, 0.12, ov);
   vec2 q = p + lensN(p) * uS[1].w * near * near;
   float m = tex1(q).a;
   vec3 col = mix(WHITE, BLUE, 0.15 * near);
@@ -276,6 +281,14 @@ class SelectorPart implements Part {
     p[8] = this.lensShape.rim;
     p[9] = 1 + 0.1 * clamp(this.lift.x, 0, 1);
     p[10] = 2.4;
+    p[6] = this.centers[0] - this.secW / 2;
+    p[11] = this.secW;
+    // Horizontal share of each 24 px icon under the lens (drives the glow hand-over).
+    for (let i = 0; i < 4; i++) {
+      const c = this.centers[i] ?? -1e4;
+      const cov = Math.min(this.pos.x + lw / 2, c + 12) - Math.max(this.pos.x - lw / 2, c - 12);
+      p[12 + i] = clamp(cov / 24, 0, 1);
+    }
   }
 }
 

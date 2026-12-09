@@ -247,7 +247,7 @@ class VolumePart implements Part {
       }
       const v = this.vOf(x);
       if (Math.round(v * 100) !== Math.round(this.value * 100) || (v === 0) !== (this.value === 0)) this.setValue(v, { glide: false });
-      this.squeeze.to(Math.min(6, Math.abs(this.over) * 0.32), FEEL.snappy);
+      this.squeeze.to(Math.min(6, Math.abs(this.over) * 0.32), FEEL.track);
       moving = true;
     } else {
       this.over = 0;
@@ -433,7 +433,7 @@ export function mountVolume(stageEl: HTMLElement): { stage: Stage; part: VolumeP
     part.dragging = true;
     part.catching = !onThumb;
     part.grab = onThumb ? x - part.pos.x : 0;
-    part.lift.to(1, FEEL.snappy);
+    part.lift.to(1, FEEL.quick);
     part.bubble.to(1, FEEL.snappy);
     if (!onThumb) part.setValue(part.vOf(x));
     stage.scene?.invalidate();
