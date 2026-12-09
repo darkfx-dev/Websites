@@ -97,8 +97,9 @@ class SelectorPart implements Part {
   barShape: Shape = makeShape('regular', { rim: 12, depth: 10, frost: 1.6, fill: 0.045, disp: 0.4, shadow: 0.3, hl: 0.9 });
   lensShape: Shape = makeShape('clear', {
     level: 2,
-    tint: PALETTE.blue,
-    tintAmt: 0.1,
+    // Deep blue at 20 %: the lens reads blue and is dark enough under its blue label for 4.5:1.
+    tint: PALETTE.dblue,
+    tintAmt: 0.2,
     mag: 1.05,
     rim: 9,
     depth: 12,
@@ -178,7 +179,7 @@ class SelectorPart implements Part {
     const size = Math.min(this.h * 0.5, 300);
     wl.ctx.font = `700 ${size}px "Inter Variable", Inter, sans-serif`;
     if ('letterSpacing' in wl.ctx) (wl.ctx as unknown as { letterSpacing: string }).letterSpacing = `${-0.045 * size}px`;
-    wl.ctx.fillStyle = 'rgba(10, 132, 255, 0.09)';
+    wl.ctx.fillStyle = 'rgba(10, 132, 255, 0.065)';
     wl.ctx.textBaseline = 'middle';
     const by = b.y + b.h / 2;
     let x = 24;
@@ -186,7 +187,7 @@ class SelectorPart implements Part {
     wl.ctx.fillText(line, x, by + size * 0.02);
     x += wl.ctx.measureText(line).width;
     sc.setTexture(0, wl.canvas);
-    sc.world = { blob: 0.09, grid: 32, gridAlpha: 0.08, text: 0 };
+    sc.world = { blob: 0.06, grid: 32, gridAlpha: 0.08, text: 0 };
   }
 
   /** 0..3, fractional while the lens travels: content follows this, not a timer. */

@@ -13,7 +13,7 @@ const only = process.argv[3];
 const dir = outDir('integration', tag);
 const browser = await launch();
 const R = { sizes: {} };
-const STAGES = ['hero', 'keypad', 'selector', 'volume', 'checkout', 'pill'];
+const STAGES = process.env.ONLY_STAGE ? process.env.ONLY_STAGE.split(',') : ['hero', 'keypad', 'selector', 'volume', 'checkout', 'pill'];
 // Which texture holds a stage's own drawn text (blanked to get the background under it).
 const TEXT_UNIT = { hero: 0, keypad: 1, selector: 1, volume: 1, checkout: 1, pill: 1 };
 
