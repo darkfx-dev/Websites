@@ -229,6 +229,35 @@ float focusRing(float d, float f) {
 
 const SPLIT = `
 float splitCap(float disp) { return 1.9 * min(disp, 1.3); }
+vec2 capSplit(vec2 s, vec2 sg, float m);
+// Dispersion, sampled at five wavelengths (410, 470, 530, 590, 650 nm). The index follows
+// Cauchy's 1/lambda^2 law: n(lambda) = ior + dd * K, with K normalised so that
+// K(410) - K(650) = 2 (the blue end spreads faster, as in real glass). W is how much of each
+// wavelength lands in R, G and B; each channel sums to 1, so white light stays white.
+const float K0 = 1.476; const float K1 = 0.682; const float K2 = 0.142; const float K3 = -0.242; const float K4 = -0.524;
+const vec3 W0 = vec3(0.10, 0.00, 0.40);
+const vec3 W1 = vec3(0.00, 0.15, 0.50);
+const vec3 W2 = vec3(0.05, 0.50, 0.10);
+const vec3 W3 = vec3(0.40, 0.30, 0.00);
+const vec3 W4 = vec3(0.45, 0.05, 0.00);
+// Where a ray of index io lands on the content plane after crossing the surface, held within
+// m px of the reference (green) sample so the fringe stays on the rim.
+vec2 dispSample(vec2 base, vec3 n, float io, float depth, vec2 sg, float m) {
+  vec3 R = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / io);
+  return capSplit(base + R.xy / max(-R.z, 0.05) * depth, sg, m);
+}
+// Reflectance where light inside the glass meets the bevel at angle A from its normal.
+// Past the critical angle (sin A >= 1 / n) it is total internal reflection; below it,
+// Schlick's Fresnel term with the angle outside the glass. The critical angle depends on the
+// wavelength, so the edge of the mirror band is a spectrum: violet turns to mirror first.
+float rimReflect(float io, float sinA) {
+  float s = io * sinA;
+  float F0 = (io - 1.0) / (io + 1.0);
+  F0 *= F0;
+  float cosT = sqrt(max(1.0 - s * s, 0.0));
+  float F = F0 + (1.0 - F0) * pow(1.0 - cosT, 5.0);
+  return mix(F, 1.0, smoothstep(0.93, 1.02, s));
+}
 vec2 capSplit(vec2 s, vec2 sg, float m) {
   vec2 d = s - sg;
   float l = length(d);
@@ -251,6 +280,9 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
   slope *= smoothstep(0.12, 0.6, G.gm);
   vec2 gd = G.g;
   vec3 n = normalize(vec3(gd * slope, 1.0));
+  // Corners: the bevel curves in two directions there, so it is steeper over a shorter run
+  // and the light spreads further. 0 along straight sides, 1 on the diagonal of a corner.
+  float corner = smoothstep(0.03, 0.26, 1.0 - max(abs(gd.x), abs(gd.y)));
   vec2 base = G.A.xy + (p - G.A.xy) / max(G.C.w, 0.5);
   float depth = G.C.x;
   float ior = G.C.y;
@@ -259,30 +291,33 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
   vec3 col;
   if (uQual.w > 0.5) {
     // Debug: report where each channel samples from. 3 = red ray, 4 = blue ray.
-    float dd = G.D.y * 0.11;
-    float io = uQual.w > 3.5 ? ior + dd : (uQual.w > 2.5 ? ior - dd : ior);
-    vec3 R = refract(I, n, 1.0 / io);
+    // Debug: 3 = red end of the spectrum (650 nm), 4 = violet end (410 nm), same caps as below.
+    float dd = G.D.y * 0.11 * (1.0 + 0.7 * corner);
+    float cap = splitCap(G.D.y) * (1.0 + 0.5 * corner) / K0;
     vec3 R0 = refract(I, n, 1.0 / ior);
     vec2 s0 = base + R0.xy / max(-R0.z, 0.05) * depth;
-    vec2 s = capSplit(base + R.xy / max(-R.z, 0.05) * depth, s0, splitCap(G.D.y));
+    float kk = uQual.w > 3.5 ? K0 : (uQual.w > 2.5 ? K4 : 0.0);
+    vec2 s = dispSample(base, n, ior + dd * kk, depth, s0, cap * abs(kk));
     vec2 code = vec2(s.x, s.y);
     float v = (uQual.w < 1.5 || uQual.w > 2.5) ? code.x : code.y;
     v = clamp(v + 8.0, 0.0, 4000.0);
     return vec3(floor(v / 16.0) / 255.0, fract(v / 16.0), 1.0);
   }
   if (disp > 0.5 && G.D.y > 0.001) {
-    float dd = G.D.y * 0.11;
-    vec3 Rr = refract(I, n, 1.0 / (ior - dd));
+    // Five wavelengths, each refracted with its own index and weighted into R, G, B: a
+    // continuous spectrum across an edge instead of three offset colour copies. Corners
+    // spread further. Near the vertical edge the rays diverge without bound, so each is held
+    // within a cap (violet gets the full cap, the rest in proportion to its index offset).
+    float dd = G.D.y * 0.11 * (1.0 + 0.7 * corner);
+    float cap = splitCap(G.D.y) * (1.0 + 0.5 * corner) / K0;
     vec3 Rg = refract(I, n, 1.0 / ior);
-    vec3 Rb = refract(I, n, 1.0 / (ior + dd));
     vec2 sg = base + Rg.xy / max(-Rg.z, 0.05) * depth;
-    // Near the vertical edge the three rays diverge without bound; cap the split so the
-    // fringe stays a thin rim (<= ~4 px at full strength) instead of separate colour copies.
-    float cap = splitCap(G.D.y);
-    vec3 cr = ${below}(capSplit(base + Rr.xy / max(-Rr.z, 0.05) * depth, sg, cap), G, 0.0);
     vec3 cg = ${below}(sg, G, 0.0);
-    vec3 cb = ${below}(capSplit(base + Rb.xy / max(-Rb.z, 0.05) * depth, sg, cap), G, 0.0);
-    col = vec3(cr.r, cg.g, cb.b);
+    col = W2 * cg;
+    col += W0 * ${below}(dispSample(base, n, ior + dd * K0, depth, sg, cap * K0), G, 0.0);
+    col += W1 * ${below}(dispSample(base, n, ior + dd * K1, depth, sg, cap * K1), G, 0.0);
+    col += W3 * ${below}(dispSample(base, n, ior + dd * K3, depth, sg, cap * -K3), G, 0.0);
+    col += W4 * ${below}(dispSample(base, n, ior + dd * K4, depth, sg, cap * -K4), G, 0.0);
     if (fr > 0.25) col += ${below}(sg, G, fr) - cg;
   } else {
     vec3 R = refract(I, n, 1.0 / ior);
@@ -295,7 +330,10 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
   col = col * (1.0 + 0.06 * fa) + 0.006 * fa;
   // Body: fill (regular glass carries a little light), tint, inner light.
   col = mix(col, WHITE, G.F.w);
-  col = mix(col, G.E.rgb, G.E.a);
+  // Tint is absorption, so it scales with the glass's thickness: full in the body, lighter
+  // toward the edge where the bevel thins out (h is the squircle height, 0 at the edge).
+  float h = pow(max(1.0 - om2 * om2, 0.0), 0.25);
+  col = mix(col, G.E.rgb, G.E.a * (0.55 + 0.45 * h));
   col = mix(col, WHITE, G.D.w * (0.13 + 0.07 * x));
   // Rim light from the virtual light, leaning per shape.
   float ho = G.F.z;
@@ -307,7 +345,24 @@ vec3 ${name}(vec2 p, Glass G, float disp, out float cov) {
   float hair = clamp(1.5 - t * uDpr, 0.0, 1.0);
   float lit = pow(max(facing, 0.0), 2.0);
   float opp = pow(max(-facing, 0.0), 2.0);
-  col += hs * band * (0.32 * lit + 0.1 * opp);
+  col += hs * band * (0.12 * lit + 0.04 * opp);
+  // Light coming up through the glass meets the bevel at angle A (sin A = |n.xy|). Where it
+  // is reflected (totally past the critical angle, partially before it) the rim shows the
+  // environment, which is the virtual light on the side facing it and a dim sky elsewhere.
+  // Each wavelength has its own critical angle, so the inner edge of the bright band splits
+  // into a spectrum; it spreads further at corners. Dispersion here is exaggerated about 2.5x
+  // against real crown glass so the band is ~1-2 px wide instead of a quarter pixel.
+  float sinA = length(n.xy);
+  float ddL = 0.11 * max(G.D.y, 0.3) * 2.5 * (1.0 + 0.9 * corner);
+  float envL = (0.03 + 0.5 * lit + 0.1 * opp) * hs * (1.0 + 0.6 * corner);
+  vec3 refl = W0 * rimReflect(ior + ddL * K0, sinA) + W1 * rimReflect(ior + ddL * K1, sinA)
+            + W2 * rimReflect(ior + ddL * K2, sinA) + W3 * rimReflect(ior + ddL * K3, sinA)
+            + W4 * rimReflect(ior + ddL * K4, sinA);
+  col += refl * envL * (1.0 - hair);
+  // Specular glint: Blinn-Phong on the bevel toward the virtual light, sharp and white.
+  vec3 L3 = normalize(vec3(L * 0.82, 0.57));
+  vec3 Hv = normalize(L3 + vec3(0.0, 0.0, 1.0));
+  col += hs * 0.5 * (1.0 + 0.5 * corner) * pow(max(dot(n, Hv), 0.0), 90.0) * (1.0 - hair);
   col += hs * hair * (0.1 + 0.55 * lit + 0.24 * opp);
   float innerSh = exp(-abs(t - rim * 0.6) / max(rim * 0.22, 0.5)) * opp * (1.0 - hair);
   col *= 1.0 - 0.16 * hs * innerSh;

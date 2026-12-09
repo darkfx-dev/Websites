@@ -30,7 +30,7 @@ export async function open(browser, url, vp = 'desktop', extra = {}) {
   await page.goto(BASE + url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   try {
-    await page.waitForFunction(() => window.__glass && window.__glass.stages.length > 0, null, { timeout: 30000, polling: 100 });
+    await page.waitForFunction(() => window.__glass && window.__glass.stages.length > 0, null, { timeout: 180000, polling: 250 });
   } catch (e) {
     console.error('page did not boot', url, vp, logs);
     throw e;

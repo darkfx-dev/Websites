@@ -1,0 +1,73 @@
+{
+  "switch": {
+    "nextFrameChangedSamples": 133,
+    "palette": {
+      "bad": 0,
+      "total": 38992
+    }
+  },
+  "dots": {
+    "nextFrameChangedSamples": 103,
+    "palette": {
+      "bad": 0,
+      "total": 39384
+    }
+  },
+  "passcode": {
+    "nextFrameChangedSamples": 29,
+    "palette": {
+      "bad": 0,
+      "total": 39288
+    }
+  },
+  "loupe": {
+    "nextFrameChangedSamples": 822,
+    "palette": {
+      "bad": 0,
+      "total": 38147
+    }
+  },
+  "dock": {
+    "nextFrameChangedSamples": 459,
+    "palette": {
+      "bad": 0,
+      "total": 35797
+    }
+  },
+  "slide": {
+    "nextFrameChangedSamples": 65,
+    "palette": {
+      "bad": 0,
+      "total": 39396
+    }
+  },
+  "badge": {
+    "nextFrameChangedSamples": 88,
+    "palette": {
+      "bad": 0,
+      "total": 37422
+    }
+  },
+  "scrub": {
+    "nextFrameChangedSamples": 132,
+    "palette": {
+      "bad": 0,
+      "total": 38602
+    }
+  },
+  "reorder": {
+    "nextFrameChangedSamples": 263,
+    "palette": {
+      "bad": 0,
+      "total": 30134
+    }
+  },
+  "level": {
+    "nextFrameChangedSamples": 638,
+    "palette": {
+      "bad": 0,
+      "total": 36726
+    }
+  },
+  "logs": []
+}
