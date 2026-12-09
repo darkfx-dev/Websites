@@ -114,7 +114,7 @@ const place = async (x) => {
 // Find lens x so the true overlap of icon `ic` equals `target`, approaching from the left.
 const solve = async (ic, target) => {
   let lo = geo.centers[ic] - geo.lensW - 30, hi = geo.centers[ic];
-  for (let n = 0; n < 18; n++) {
+  for (let n = 0; n < (process.env.OVERLAP_ONLY ? 12 : 18); n++) {
     const mid = (lo + hi) / 2;
     await place(mid);
     const m = await page.evaluate((ic) => window.__sel.measure(ic), ic);
@@ -146,6 +146,12 @@ for (const t of [0, 0.25, 0.5, 0.75, 1]) {
     R.overlap[t].errNorm = +((share - m.trueOverlap) * 100).toFixed(1);
   }
   R.inkDim = +(X1 / Y0).toFixed(3);
+}
+if (process.env.OVERLAP_ONLY) {
+  writeJSON(`${dir}/measure-${vp}-overlap.json`, { overlap: R.overlap, inkDim: R.inkDim, palette: R.palette });
+  console.log(JSON.stringify(Object.fromEntries(Object.entries(R.overlap).map(([k, v]) => [k, [v.errInk, v.errPx, v.errNorm]]))));
+  await browser.close();
+  process.exit(0);
 }
 
 // Anticipation: the rim approaches the icon's left ink edge.
