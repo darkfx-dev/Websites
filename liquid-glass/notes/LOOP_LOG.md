@@ -70,6 +70,12 @@ Script: `node tools/keypad.mjs <iter> desktop|phone`. Twelve 80 px keys (76 px o
 - Defects (ranked): **major** resting key's rainbow is 0.75 px (phone 0.82 px), under the 1 px floor in the checks table; it reads as a plain grey rim · **minor** a faint vertical dimple at the middle of the bridge neck (`desktop-bridge.png`) · **minor** a pressed key over the echoed number reads two-tone (the echo's edge crosses the key); this is live content behind glass, kept.
 - Action: resting key dispersion 0.45 → 0.65 (pressed 0.95).
 
+### Iteration 3
+- Measurements (`node tools/probe.mjs keypad 4 desktop|phone`, key 5 at rest): rainbow geometric 1.13 px rim / 0 middle on desktop and on phone (was 0.75 / 0.82) · bending rim 6.55 px (6.6 phone), middle warp 0.04 px · halo brighten 0 · highlight lit 77 vs opposite 38 (phone 86 vs 45). Nothing else in the key changed, so the iteration 2 interaction numbers stand.
+- Coloured band width reads 0 at rest because no edge sits under a resting key's rim (the bands counter is 0, nothing to measure), so the geometric split is the number that counts here, as in DECISIONS.
+- Defects left: **minor** faint dimple in the middle of the bridge neck · **minor** pressed key over the echoed number reads two-tone (live content, kept).
+- Result: **PASS** on light timing, bridge, display, zero-hold, call morph, rainbow, bending, halo, highlight, palette, reduced motion, touch. p95 frame time is measured in the integration pass. Iterations used: 3 of 6.
+
 ## 3 · Section selector (`index.html` third section, `src/components/selector.ts`)
 
 Script: `node tools/selector.mjs <iter> desktop|phone`. A 520 × 72 regular-glass bar (level 1) and a 122 × 64 clear lens tinted blue (level 2). Overlap is measured on the Explore icon: the lens is placed by bisection so the icon's true covered fraction (from the icon mask and the lens's exact shape) hits 0 / 25 / 50 / 75 / 100 %, then the rendered frame is split into blue ink and resting-white ink by least squares against the same frame rendered with no icons.
