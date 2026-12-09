@@ -1,3 +1,38 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>gallery</title></head>
-<body><script type="module" src="/src/pages/gallery.ts"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>Refraction Study · gallery</title>
+    <meta name="description" content="Ten small interactions built on the same refractive glass: switches, page dots, a passcode, a loupe, a dock, slide to confirm, a tear-off badge, a scrub loupe, reorderable rows and a spirit level." />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var frost = window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+        var solid = matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        try { solid = solid || localStorage.getItem('rs-solid') === '1'; } catch (e) {}
+        d.dataset.glass = solid ? 'solid' : frost ? 'frost' : 'solid';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip sr-only" href="#gallery">Skip to the gallery</a>
+    <header class="topbar">
+      <a class="brand" href="./">Refraction Study</a>
+      <nav aria-label="Pages">
+        <a href="./glass.html">Glass bench</a>
+        <a href="./gallery.html">Gallery</a>
+        <button class="toggle" role="switch" aria-checked="false" aria-label="Reduce transparency" data-solid-toggle><span class="t-long">Reduce transparency</span><span class="t-short" aria-hidden="true">Solid</span><span class="track" aria-hidden="true"></span></button>
+      </nav>
+    </header>
+    <main id="gallery">
+      <section class="gal-head">
+        <h1>Gallery</h1>
+        <p>Ten small interactions on the same glass as the main page. Each one answers to touch, mouse and keyboard, leans on one property of the glass, and says what happens if you interrupt it. The ones marked original are not copies of a system control.</p>
+      </section>
+      <div class="gal-grid"></div>
+    </main>
+    <script type="module" src="/src/pages/gallery.ts"></script>
+  </body>
+</html>
