@@ -1392,7 +1392,9 @@ const fold: Spec = {
     const s = t.s;
     const o = clamp(s.open.x, -0.05, 1.08);
     const gap = s.sx - s.bh / 2 - (s.x0 + mix(s.bh, s.wOpen, o));
-    const k = clamp(30 - gap, 0, 30) * 1.1;
+    // Smooth-min bridges a gap only below about half its radius: at rest (10 px) the two only
+    // lean toward each other; the opening overshoot closes the gap and the neck forms, then lets go.
+    const k = clamp(24 - gap, 0, 24);
     return k > 0.5 ? [[0, 1, k]] : [];
   },
 };
