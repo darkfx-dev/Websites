@@ -243,8 +243,8 @@ class SelectorPart implements Part {
 
     // DOM: the lens element mirrors the glass (frost/solid levels and hit testing).
     const k = this.speed.x;
-    const lw = this.lensW * (1 + 0.12 * k) * (1 + 0.15 * this.lift.x);
-    const lh = this.lensH * (1 - 0.06 * k) * (1 + 0.15 * this.lift.x);
+    const lw = this.lensW * (1 + 0.12 * k) * (1 + 0.22 * this.lift.x);
+    const lh = this.lensH * (1 - 0.06 * k) * (1 + 0.5 * this.lift.x);
     const lx = this.pos.x - this.bar.x - lw / 2;
     this.lensEl.style.width = `${lw.toFixed(2)}px`;
     this.lensEl.style.height = `${lh.toFixed(2)}px`;
@@ -281,18 +281,22 @@ class SelectorPart implements Part {
     Object.assign(this.barShape, { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h, r: b.h / 2, focus: 0 });
     const k = this.speed.x;
     const L = this.lift.x;
-    const lw = this.lensW * (1 + 0.12 * k) * (1 + 0.15 * L);
-    const lh = this.lensH * (1 - 0.06 * k) * (1 + 0.15 * L);
+    // Lifted, the lens swells out of the bar (64 -> 96 px tall over a 72 px bar) and turns into
+    // clear, thick, magnifying glass: a droplet picked up off the surface.
+    const lw = this.lensW * (1 + 0.12 * k) * (1 + 0.22 * L);
+    const lh = this.lensH * (1 - 0.06 * k) * (1 + 0.5 * L);
     Object.assign(this.lensShape, {
       x: this.pos.x,
       y: b.y + b.h / 2,
       w: lw,
       h: lh,
       r: lh / 2,
-      depth: 12 + 8 * L,
-      rim: 9 + 3 * L,
+      depth: 12 + 14 * L,
+      rim: 9 + 7 * L,
       disp: 0.6 + 0.55 * L,
-      mag: 1.05 + 0.05 * L,
+      mag: 1.05 + 0.17 * L,
+      tintAmt: 0.2 * (1 - 0.75 * clamp(L, 0, 1)),
+      frost: 0.3 * (1 - clamp(L, 0, 1)),
       lift: 0.2 + 0.8 * L,
       shadow: 0.26 + 0.1 * L,
       focus: this.focus.x,
@@ -307,7 +311,7 @@ class SelectorPart implements Part {
     p[5] = this.progress() * this.secW * 0.6;
     p[7] = 2.2;
     p[8] = this.lensShape.rim;
-    p[9] = 1 + 0.1 * clamp(this.lift.x, 0, 1);
+    p[9] = 1 + 0.22 * clamp(this.lift.x, 0, 1);
     p[10] = 1.6;
     p[6] = this.centers[0] - this.secW / 2;
     p[11] = this.secW;

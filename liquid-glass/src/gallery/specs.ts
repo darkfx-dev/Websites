@@ -6,6 +6,7 @@ import { Spring, FEEL, clamp, mix, project, rubberClamp, VelocityTracker } from 
 import { clock } from '../core/clock';
 import { announce, prefs } from '../core/prefs';
 import { C, type Spec, type Tile } from './tile';
+import { svg } from '../glass/icons';
 
 const { blue: B, green: G } = PALETTE;
 
@@ -1182,4 +1183,218 @@ const level: Spec = {
   },
 };
 
-export const SPECS: Spec[] = [sw, dots, pass, loupe, dock, slide, badge, wave, reorder, level];
+// ---------------------------------------------------------------- 11 · Folding tab bar
+const TABS: { icon: 'home' | 'explore' | 'studio' | 'contact'; label: string }[] = [
+  { icon: 'home', label: 'Listen' },
+  { icon: 'explore', label: 'Find' },
+  { icon: 'studio', label: 'Mixes' },
+  { icon: 'contact', label: 'Notes' },
+];
+const CARDS = ['Glass Hours', 'Low Water', 'Prism Kid', 'Night Lens', 'Clear Day', 'Slow Bend', 'Rim Light', 'Blue Hour'];
+const fold: Spec = {
+  id: 'fold',
+  title: 'A tab bar that folds into a button as you scroll',
+  original: true,
+  how: 'Scroll the feed (wheel, drag or the arrow keys): scrolling down folds the bar into one glass button around the current tab, scrolling up opens it again. Tap the folded button to open it. When open, the bar and the round search button sit close enough that a liquid neck joins them as the bar arrives.',
+  interrupt: 'Reverse the scroll mid-fold and the bar turns around from its current width with its speed; tapping a tab while it opens moves the selection without restarting the unfold.',
+  levels: 2,
+  init(t) {
+    const s = t.s;
+    s.scroll = new Spring(0, FEEL.smooth);
+    s.open = new Spring(1, FEEL.snappy);
+    s.sel = new Spring(0, FEEL.snappy);
+    s.i = 0;
+    s.acc = 0;
+    s.vt = new VelocityTracker();
+    const feed = t.add('div', 'tile-hit fold-feed');
+    feed.tabIndex = 0;
+    feed.setAttribute('role', 'region');
+    feed.setAttribute('aria-label', 'Feed. Arrow keys scroll it');
+    const setOpen = (o: boolean) => {
+      if ((s.open.target > 0.5) === o) return;
+      s.open.to(o ? 1 : 0, o ? FEEL.snappy : FEEL.smooth);
+      bar.setAttribute('aria-expanded', String(o));
+      tabs.forEach((b: HTMLElement, i: number) => (b.tabIndex = o && i === s.i ? 0 : -1));
+      t.wake();
+    };
+    const scrollBy = (dy: number) => {
+      const max = s.max ?? 400;
+      s.scroll.set(rubberClamp(s.scroll.x + dy, 0, max, 80));
+      s.scroll.to(clamp(s.scroll.x, 0, max));
+      // Direction with a little hysteresis: 24 px down folds, 12 px up opens.
+      s.acc = Math.sign(dy) === Math.sign(s.acc) ? s.acc + dy : dy;
+      if (s.acc > 24) setOpen(false);
+      if (s.acc < -12 || s.scroll.x <= 0) setOpen(true);
+      t.repaint();
+    };
+    feed.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      scrollBy(e.deltaY);
+    }, { passive: false });
+    let y0 = 0;
+    drag(t, {
+      down(p) { y0 = p.y; s.vt.reset(); s.vt.add(clock.now(), 0, p.y); },
+      move(p) { scrollBy(y0 - p.y); y0 = p.y; s.vt.add(clock.now(), 0, p.y); },
+      up() {
+        const v = -s.vt.get().y;
+        s.scroll.v = v;
+        s.scroll.to(clamp(s.scroll.x + project(v, 0.995), 0, s.max ?? 400), FEEL.smooth);
+        t.repaint();
+      },
+    }, feed);
+    feed.addEventListener('keydown', (e) => {
+      const d = { ArrowDown: 60, ArrowUp: -60, PageDown: 180, PageUp: -180 }[e.key];
+      if (d === undefined) return;
+      e.preventDefault();
+      scrollBy(d);
+    });
+    const bar = t.add('div', 'fold-bar');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Sections');
+    bar.setAttribute('aria-expanded', 'true');
+    const tabs = TABS.map((tb, i) => {
+      const b = document.createElement('button');
+      b.className = 'fold-tab';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(i === 0));
+      b.tabIndex = i === 0 ? 0 : -1;
+      b.innerHTML = `${svg(tb.icon, { size: 22 })}<span>${tb.label}</span>`;
+      b.addEventListener('click', () => {
+        if (s.open.target < 0.5) return setOpen(true);
+        s.i = i;
+        s.sel.to(i, FEEL.snappy);
+        tabs.forEach((x: HTMLElement, j: number) => {
+          x.setAttribute('aria-selected', String(j === i));
+          x.tabIndex = j === i ? 0 : -1;
+        });
+        t.wake();
+      });
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d || s.open.target < 0.5) return;
+        e.preventDefault();
+        const j = clamp(s.i + d, 0, TABS.length - 1);
+        tabs[j].click();
+        tabs[j].focus();
+      });
+      bar.appendChild(b);
+      return b;
+    });
+    s.tabs = tabs;
+    const sb = t.add('button', 'tile-hit fold-search', svg('search', { size: 22 }));
+    sb.setAttribute('aria-label', 'Search');
+    sb.addEventListener('click', () => {
+      sb.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(0.92)' }, { transform: 'scale(1)' }], { duration: prefs.reducedMotion ? 1 : 260 });
+      s.press = clock.now();
+      t.wake();
+    });
+    s.sb = sb;
+  },
+  layout(t) {
+    const s = t.s;
+    s.m = 14;
+    s.bh = 56;
+    s.cy = t.h - s.m - s.bh / 2;
+    s.sx = t.w - s.m - s.bh / 2;
+    s.x0 = s.m;
+    s.wOpen = t.w - s.m * 2 - s.bh - 10;
+    s.cw = Math.min(150, (t.w - 3 * 14) / 2);
+    s.max = Math.max(0, Math.ceil(CARDS.length / 2) * (s.cw + 46) + 14 - (t.h - 90));
+    const sb = s.sb as HTMLElement;
+    Object.assign(sb.style, { left: `${s.sx - s.bh / 2}px`, top: `${s.cy - s.bh / 2}px`, width: `${s.bh}px`, height: `${s.bh}px` });
+    const feed = t.ui.querySelector<HTMLElement>('.fold-feed')!;
+    Object.assign(feed.style, { left: '0', top: '0', width: `${t.w}px`, height: `${t.h - s.bh - s.m * 2}px`, borderRadius: '22px 22px 0 0' });
+  },
+  paint(t, c) {
+    const s = t.s;
+    const gap = 14;
+    const x0 = (t.w - (2 * s.cw + gap)) / 2;
+    CARDS.forEach((name, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = x0 + col * (s.cw + gap);
+      const y = 14 + row * (s.cw + 46) - s.scroll.x;
+      if (y > t.h || y + s.cw + 40 < 0) return;
+      const blue = (i + row) % 2 === 1;
+      c.fillStyle = blue ? C.blue : '#000000';
+      c.beginPath();
+      c.roundRect(x, y, s.cw, s.cw, 14);
+      c.fill();
+      if (!blue) {
+        c.strokeStyle = 'rgba(245,245,247,0.14)';
+        c.stroke();
+      }
+      c.fillStyle = blue ? 'rgba(245,245,247,0.95)' : C.white;
+      if (blue) for (let k = 0; k < 4; k++) c.fillRect(x + s.cw * (0.22 + k * 0.16), y + s.cw * (0.75 - 0.12 * (k + 1)), s.cw * 0.09, s.cw * 0.12 * (k + 1));
+      else {
+        c.beginPath();
+        c.arc(x + s.cw * 0.62, y + s.cw * 0.4, s.cw * 0.24, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.font = font(14, 650);
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = C.white;
+      c.fillText(name, x + 2, y + s.cw + 20);
+      c.font = font(12, 450);
+      c.fillStyle = 'rgba(245,245,247,0.6)';
+      c.fillText(i % 3 ? 'Studio set' : 'Live take', x + 2, y + s.cw + 36);
+    });
+  },
+  step(t, dt) {
+    const s = t.s;
+    const m = stepAll(dt, s.scroll, s.open, s.sel);
+    if (m) t.repaint();
+    // DOM tabs ride the glass: spread along the bar when open, the selected one alone when folded.
+    const o = clamp(s.open.x, 0, 1);
+    const w = mix(s.bh, s.wOpen, o);
+    const tw = s.wOpen / TABS.length;
+    const bar = t.ui.querySelector<HTMLElement>('.fold-bar')!;
+    Object.assign(bar.style, { left: `${s.x0}px`, top: `${s.cy - s.bh / 2}px`, width: `${w}px`, height: `${s.bh}px` });
+    (s.tabs as HTMLElement[]).forEach((b, i) => {
+      const openX = tw * (i + 0.5);
+      const foldX = s.bh / 2;
+      const x = i === s.i ? mix(foldX, openX, o) : openX * o + foldX * (1 - o);
+      const a = i === s.i ? 1 : clamp(o * 1.6 - 0.6, 0, 1);
+      b.style.transform = `translate3d(${(x - tw / 2).toFixed(1)}px, 0, 0)`;
+      b.style.width = `${tw}px`;
+      b.style.opacity = a.toFixed(3);
+      b.style.visibility = a < 0.02 ? 'hidden' : 'visible';
+      b.classList.toggle('only', o < 0.5);
+    });
+    return m;
+  },
+  shapes(t) {
+    const s = t.s;
+    const o = clamp(s.open.x, -0.05, 1.08);
+    const w = mix(s.bh, s.wOpen, o);
+    const tw = s.wOpen / TABS.length;
+    const vel = Math.abs(s.open.v);
+    const selX = s.x0 + mix(s.bh / 2, tw * (s.sel.x + 0.5), clamp(o, 0, 1));
+    const pressed = s.press && clock.now() - s.press < 160 ? 1 : 0;
+    return [
+      makeShape('regular', {
+        x: s.x0 + w / 2, y: s.cy, w, h: s.bh * (1 - Math.min(0.06, vel * 0.02)), r: s.bh / 2,
+        rim: 13, depth: 12, frost: 1.2, fill: 0.04, mag: 1.03, lift: 0.3,
+      }),
+      makeShape('regular', {
+        x: s.sx, y: s.cy, w: s.bh * (1 + 0.06 * pressed), h: s.bh * (1 + 0.06 * pressed), r: s.bh / 2,
+        rim: 13, depth: 12, frost: 1.2, fill: 0.04, mag: 1.03, lift: 0.3,
+      }),
+      makeShape('clear', {
+        x: selX, y: s.cy, w: mix(s.bh - 10, tw - 6, clamp(o, 0, 1)), h: s.bh - 10, r: 999, level: 2,
+        tint: B, tintAmt: 0.14, mag: 1.08, rim: 9, depth: 10, alpha: 1,
+      }),
+    ];
+  },
+  merges(t) {
+    // A liquid neck between bar and search button while the bar's end is within reach of it.
+    const s = t.s;
+    const o = clamp(s.open.x, -0.05, 1.08);
+    const gap = s.sx - s.bh / 2 - (s.x0 + mix(s.bh, s.wOpen, o));
+    const k = clamp(30 - gap, 0, 30) * 1.1;
+    return k > 0.5 ? [[0, 1, k]] : [];
+  },
+};
+
+export const SPECS: Spec[] = [sw, dots, pass, loupe, dock, slide, badge, wave, reorder, level, fold];

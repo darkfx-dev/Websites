@@ -13,7 +13,7 @@ const logs = [];
 page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
 page.on('console', (m) => m.type() === 'error' && logs.push(m.text()));
 await page.goto(BASE + '/gallery.html?test=1');
-await page.waitForFunction(() => window.__glass && window.__glass.stages.length > 9, null, { timeout: 120000 });
+await page.waitForFunction(() => window.__glass && window.__glass.stages.length > 10, null, { timeout: 240000 });
 
 // Interaction per tile, in stage coordinates (fractions of the stage box).
 const ACT = {
@@ -27,10 +27,11 @@ const ACT = {
   scrub: { kind: 'drag', from: [0.3, 0.47], to: [0.6, 0.47], hold: true },
   reorder: { kind: 'drag', from: [0.5, 0.41], to: [0.5, 0.68], hold: true },
   level: { kind: 'hover', at: [0.92, 0.5] },
+  fold: { kind: 'drag', from: [0.5, 0.55], to: [0.5, 0.15], hold: true },
 };
 
 const R = {};
-for (const [id, act] of Object.entries(ACT)) {
+for (const [id, act] of Object.entries(ACT).filter(([k]) => !process.env.ONLY || process.env.ONLY.split(',').includes(k))) {
   const sid = `g-${id}`;
   const loc = page.locator(`[data-stage="${sid}"]`);
   await loc.scrollIntoViewIfNeeded();
