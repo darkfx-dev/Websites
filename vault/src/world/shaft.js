@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import { C, clay, glow } from './materials.js';
 import { shadow, turned } from './shapes.js';
-import { mesh, token } from './objects.js';
-import { END_X, S, camAngle, spiral, spiralA0 } from '../layout.js';
+import { bundles, mesh, token } from './objects.js';
+import { END_X, S, spiral, spiralA0, tokenAngle, tokenAt } from '../layout.js';
 import { stations } from '../content.js';
+import { stationT } from '../timing.js';
 import { RoundedBoxGeometry } from './shapes.js';
 import { damp, inv, lerp, outBack, clamp } from '../util.js';
-
-export const stationT = (i) => 2.24 + i * 0.187;
 
 // Sweeps a 2D profile (radial offset, height) along the helix.
 function helix(profile, u0, u1, seg) {
@@ -23,7 +22,7 @@ function helix(profile, u0, u1, seg) {
   return g;
 }
 
-export function createShaft(ctx) {
+export function* createShaft(ctx) {
   const { env, low } = ctx, g = new THREE.Group(), B = env.blue;
   const wallM = clay('#1230c8', { env: B, envI: 0.85, coat: 0.15, rim: 0 }); wallM.side = THREE.BackSide;
   const gap = Math.atan2(-1.6 - S.z, END_X - S.x);
@@ -59,14 +58,14 @@ export function createShaft(ctx) {
     pegs.push([a, y]);
   }
   const sz = (Math.PI * 2 * S.r) / cols;
-  const peg = new THREE.InstancedMesh(turned([[sz * 0.4, 0], [sz * 0.4, 0.3], [0, 0.32]], { r: 0.1, seg: low ? 14 : 18, n: 2 }), pegM, pegs.length);
-  pegs.forEach(([a, y], i) => {
+  // bundled by height; `grow` leaves room for the pegs that swell
+  g.add(bundles(turned([[sz * 0.4, 0], [sz * 0.4, 0.3], [0, 0.32]], { r: 0.1, seg: low ? 14 : 18, n: 2 }), pegM, pegs, ([a, y]) => `${Math.floor(y / 4)}|${Math.floor(((a + Math.PI) / Math.PI) * 3) % 6}`, (peg, j, [a, y], i) => {
     e.set(0, -a - Math.PI / 2, 0); q.setFromEuler(e);
-    peg.setMatrixAt(i, M.compose(new THREE.Vector3(S.x + Math.cos(a) * (S.r + 0.42), y, S.z + Math.sin(a) * (S.r + 0.42)), q, one));
-    peg.setColorAt(i, cc.set((i * 7919) % 23 === 0 ? '#6f95ff' : (i * 104729) % 5 === 0 ? '#1240dd' : '#1746f5'));
-  });
-  peg.frustumCulled = false; g.add(peg);
+    peg.setMatrixAt(j, M.compose(new THREE.Vector3(S.x + Math.cos(a) * (S.r + 0.42), y, S.z + Math.sin(a) * (S.r + 0.42)), q, one));
+    peg.setColorAt(j, cc.set((i * 7919) % 23 === 0 ? '#6f95ff' : (i * 104729) % 5 === 0 ? '#1240dd' : '#1746f5'));
+  }, 1.6));
 
+  yield;
   // Column and chute.
   const white = clay('#e9edf5', { env: B, envI: 0.8, dent: 0.35, scale: 0.9, rim: 0.08, rimColor: '#dfe8ff' }); 
   g.add(mesh(new THREE.CylinderGeometry(1.15, 1.15, S.top - S.y1 + 2.4, 64), white, S.x, (S.top + S.y1 - 2.4) / 2, S.z));
@@ -76,18 +75,20 @@ export function createShaft(ctx) {
   for (let i = 1; i <= 6; i++) { const a = Math.PI - (i / 6) * Math.PI; prof.push([k + 0.08 + Math.cos(a) * 0.08, k + 0.02 + Math.sin(a) * 0.08]); }
   for (let i = 0; i <= 12; i++) { const a = -(i / 12) * Math.PI; prof.push([Math.cos(a) * (k + 0.16), k - 0.02 + Math.sin(a) * (k + 0.16)]); }
   for (let i = 1; i <= 6; i++) { const a = Math.PI - (i / 6) * Math.PI; prof.push([-k - 0.08 + Math.cos(a) * 0.08, k + 0.02 + Math.sin(a) * 0.08]); }
-  const chute = mesh(helix(prof, 0, 1, low ? 420 : 700), white); chute.material.side = THREE.DoubleSide; g.add(chute);
-  const groove = mesh(helix([[-0.07, 0.035], [0.07, 0.035]], 0, 1, 500), clay(C.sky, { env: B, simple: true })); groove.material.side = THREE.DoubleSide; g.add(groove);
-  const arms = 36, arm = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.13, 2.1, 8, 20).rotateZ(Math.PI / 2), white, arms), p = new THREE.Vector3();
+  const chute = mesh(helix(prof, 0, 1, low ? 300 : 700), white); chute.material.side = THREE.DoubleSide; g.add(chute);
+  yield;
+  const groove = mesh(helix([[-0.07, 0.035], [0.07, 0.035]], 0, 1, low ? 240 : 500), clay(C.sky, { env: B, simple: true })); groove.material.side = THREE.DoubleSide; g.add(groove);
+  const arms = 36, arm = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.13, 2.1, low ? 3 : 6, low ? 10 : 18).rotateZ(Math.PI / 2), white, arms), p = new THREE.Vector3();
   for (let i = 0; i < arms; i++) { const u = (i + 0.5) / arms, a = spiralA0 - u * S.turns * Math.PI * 2; spiral(u, p); e.set(0, -a, 0); q.setFromEuler(e); arm.setMatrixAt(i, M.compose(new THREE.Vector3(S.x + Math.cos(a) * 1.95, p.y - 0.42, S.z + Math.sin(a) * 1.95), q, one)); }
   g.add(arm);
   shadow(chute); arm.castShadow = arm.receiveShadow = true;
 
+  yield;
   // Four sculptures, each parked where the camera will be looking.
   const toks = stations.map((s, i) => {
-    const u = inv(2.06, 2.98, stationT(i)), a = camAngle(u) , y = lerp(2.75, S.y1 + 3.4, u) - 1.25;
+    const a = tokenAngle(i), at = tokenAt(i, new THREE.Vector3()), y = at.y;
     const o = token(s.id, B), w = new THREE.Group(), pad = mesh(turned([[0, -0.12], [0.95, -0.12], [0.95, 0.12], [0, 0.12]], { r: 0.1, seg: 80 }).rotateX(-Math.PI / 2), clay('#0d0f16', { env: B, coat: 1, roughness: 0.35 }), 0, -1.12, 0);
-    w.add(o, pad); w.position.set(S.x + Math.cos(a) * 4.55, y, S.z + Math.sin(a) * 4.55); w.rotation.y = -a + Math.PI / 2; g.add(w); shadow(w);
+    w.add(o, pad); w.position.copy(at); w.rotation.y = -a + Math.PI / 2; g.add(w); shadow(w);
     const st = { yaw: 0, vy: 0, pitch: 0, vp: 0 };
     ctx.drag.add({ zone: 2, obj: w, r: 1.1, mode: 'spin', spin: st, active: () => Math.abs(ctx.t - stationT(i)) < 0.09 });
     return { o, w, st, id: s.id, y };

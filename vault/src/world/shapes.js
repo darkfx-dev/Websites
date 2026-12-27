@@ -1,6 +1,11 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-export { RoundedBoxGeometry };
+import { RoundedBoxGeometry as Box } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Phones get the same shapes with fewer facets.
+let k = 1;
+export const setDetail = (v) => { k = v; };
+const few = (n, least) => Math.max(least, Math.round(n * k));
+export class RoundedBoxGeometry extends Box { constructor(w, h, d, s, r) { super(w, h, d, few(s, 2), r); } }
 
 // Rounds the corners of an open polyline, so lathes and sweeps get soft clay edges.
 export function roundPoly(pts, r = 0.05, n = 5) {
@@ -21,6 +26,7 @@ export function roundPoly(pts, r = 0.05, n = 5) {
 
 // Lathe whose axis is +z. Points are [radius, z].
 export function turned(pts, { r = 0.05, seg = 96, n = 5 } = {}) {
+  seg = few(seg, Math.min(seg, 28)); n = few(n, 2);
   // make sure the surface faces outwards whichever way round the profile was written
   let area = 0;
   pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; area += p[0] * q[1] - q[0] * p[1]; });
@@ -53,7 +59,7 @@ export function roundRect(w, h, r) {
 }
 
 export const puffy = (shape, depth, bevel, o = {}) => {
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: o.size ?? bevel, bevelOffset: o.offset ?? 0, bevelSegments: o.seg ?? 6, curveSegments: o.curve ?? 24 });
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: o.size ?? bevel, bevelOffset: o.offset ?? 0, bevelSegments: few(o.seg ?? 6, 2), curveSegments: few(o.curve ?? 24, 12) });
   return g;
 };
 

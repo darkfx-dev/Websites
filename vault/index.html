@@ -8,6 +8,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6eaf1">
 <link rel="stylesheet" href="/src/style.css">
+<script>
+// Runs before any other code: the 3D library and the first models start downloading together.
+(function () {
+  var q = location.search, has = function (k) { return new RegExp('[?&]' + k + '(&|=|$)').test(q); }, mq = function (m) { return matchMedia(m).matches; };
+  var B = window.vaultBoot = { files: {}, done: 0, low: has('low') || (!has('high') && (mq('(pointer: coarse)') || Math.min(innerWidth, innerHeight) < 600 || (navigator.deviceMemory || 8) < 4)) };
+  B.step = function (w) {
+    B.done = Math.min(1, B.done + w); var l = document.getElementById('loader'); if (!l) return;
+    l.querySelector('i').style.width = Math.max(4, B.done * 100) + '%'; l.querySelector('.pct span').textContent = Math.round(B.done * 100);
+  };
+  B.go = function () {
+    if (B.gone) return; B.gone = 1; var s = B.low ? '.s' : '';
+    /*app*/[].forEach(function (f) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.crossOrigin = ''; l.href = f; document.head.append(l); });
+    ['hand' + s + '.txt', 'sneaker' + s + '.txt', 'artichoke' + s + '.txt', 'sneaker' + s + '.webp'].forEach(function (f) {
+      B.files[f] = fetch('./models/' + f).then(function (r) { if (!r.ok) throw new Error(f); return /webp$/.test(f) ? r.blob() : r.text(); }).then(function (x) { B.step(0.11); return x; });
+      B.files[f].catch(function () {});
+    });
+  };
+  if (!has('flat') && (has('motion') || !mq('(prefers-reduced-motion: reduce)'))) B.go();
+})();
+</script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to the work</a>
@@ -19,7 +39,7 @@
   <p class="pct"><span>0</span>% of the vault</p>
 </div>
 
-<header class="nav glass" data-glass="nav" data-solid>
+<header class="nav" data-solid>
   <a class="logo" href="#door" data-go="0">DarkFX</a>
   <nav aria-label="Sections">
     <a href="#work" data-go="work">Work</a>
@@ -33,7 +53,7 @@
 <main>
   <section id="door" data-h="400">
     <div class="stage light">
-      <div class="panel hero" data-win="-1,0.15">
+      <div class="panel hero" data-kind="hero" data-win="-1,0.15">
         <h1>I build websites <b>you can pick up and throw.</b></h1>
         <p>3D sites and interactive front ends. Grab anything you see here, spin the wheel, or just open the door.</p>
         <button class="clay" type="button" data-go="open">Open the vault</button>
@@ -41,7 +61,7 @@
     </div>
   </section>
 
-  <section id="work" data-h="1050" aria-labelledby="h-work">
+  <section id="work" data-h="1000" aria-labelledby="h-work">
     <div class="stage dark">
       <div class="panel head glass" data-glass="head" data-win="0.975,1.062"><h2 id="h-work">Six boxes. <b>Six builds.</b></h2><p>Scroll and the wall slides past. Whatever comes out, you can turn with your hands.</p></div>
       <div id="cards"></div>
@@ -55,10 +75,11 @@
     </div>
   </section>
 
-  <section id="pit" data-h="320" aria-labelledby="h-pit">
+  <section id="pit" data-h="360" aria-labelledby="h-pit">
     <div class="stage light">
-      <div class="panel mess glass" data-glass="mess" data-win="3.1,3.7"><h2 id="h-pit">Now <b>make a mess.</b></h2><p>Pick things up. Throw them. Nothing in here breaks.</p></div>
-      <div class="panel console" data-win="3.1,3.7" data-solid role="group" aria-label="Pit controls">
+      <div class="panel console" data-kind="console" data-win="3.1,3.7" data-solid role="group" aria-labelledby="h-pit">
+        <h2 id="h-pit">Now <b>make a mess.</b></h2>
+        <p>Pick things up. Throw them. Nothing in here breaks.</p>
         <label class="grav"><span>Gravity</span><input id="grav" type="range" min="-0.3" max="2" step="0.05" value="1"><output for="grav">Earth</output></label>
         <div class="keys">
           <button type="button" data-pit="shake">Shake it</button>
@@ -69,20 +90,31 @@
     </div>
   </section>
 
-  <section id="contact" data-h="260" aria-labelledby="h-contact">
+  <section id="contact" data-h="300" aria-labelledby="h-contact">
     <div class="stage dark">
       <div class="panel call glass" data-glass="call" data-win="4.3,9"><h2 id="h-contact">Pick up <b>the phone.</b></h2>
         <p>If there is something that should be on the web and isn't yet, tell me what it is. I will tell you honestly if it's a bad idea.</p>
         <div class="row" id="ways"></div>
         <button class="plain" type="button" data-go="0">Back to the door</button>
+        <p class="credits">Phone, hand, sneaker, artichoke and mountain modelled with Meshy. Everything else is code.</p>
       </div>
-      <p class="credits panel" data-win="4.3,9">Phone, hand, sneaker, artichoke and mountain modelled with Meshy. Everything else is code.</p>
     </div>
   </section>
 </main>
 
+<nav class="dock" aria-label="Sections" data-solid>
+  <i aria-hidden="true"></i>
+  <a href="#door" data-go="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.4v6.2M12 14.4v6.2M3.4 12h6.2M14.4 12h6.2"/></svg><span>Door</span></a>
+  <a href="#work" data-go="work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.8" y="4.6" width="7.2" height="6.4" rx="1.8"/><rect x="13" y="4.6" width="7.2" height="6.4" rx="1.8"/><rect x="3.8" y="13" width="7.2" height="6.4" rx="1.8"/><rect x="13" y="13" width="7.2" height="6.4" rx="1.8"/></svg><span>Work</span></a>
+  <a href="#process" data-go="process"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.2a1.6 1.6 0 1 1 1.7 1.7 4 4 0 1 1 2.7-3.9 6.3 6.3 0 1 1-6.4-5.9 8.4 8.4 0 0 1 10 7.6"/></svg><span>Process</span></a>
+  <a href="#pit" data-go="pit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 19.6 7.5v9L12 20.8 4.4 16.5v-9zM4.7 7.7 12 11.9l7.3-4.2M12 11.9v8.7"/></svg><span>Play</span></a>
+  <a href="#contact" data-go="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.9 9.4 4a1.5 1.5 0 0 1 1.3 1.1l.7 2.6a1.5 1.5 0 0 1-.5 1.5L9.4 10.4a11 11 0 0 0 4.3 4.3l1.2-1.5a1.5 1.5 0 0 1 1.5-.5l2.6.7a1.5 1.5 0 0 1 1.1 1.3l.1 2.2a2.6 2.6 0 0 1-2.8 2.7A14.6 14.6 0 0 1 4.5 6.7a2.6 2.6 0 0 1 2.7-2.8z"/></svg><span>Contact</span></a>
+</nav>
+
 <div class="dial" role="slider" tabindex="0" aria-label="Scroll position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-solid>
-  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="base" cx="60" cy="60" r="58"/><g class="ticks"></g><circle class="knob" cx="60" cy="60" r="33"/><circle class="cap" cx="60" cy="60" r="24"/><path class="mark" d="M60 3.5l4.6 8h-9.2z"/></svg>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="base" cx="60" cy="60" r="58"/></svg>
+  <svg class="ticks" viewBox="0 0 120 120" aria-hidden="true"></svg>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="knob" cx="60" cy="60" r="33"/><circle class="cap" cx="60" cy="60" r="24"/><path class="mark" d="M60 3.5l4.6 8h-9.2z"/></svg>
   <span></span>
 </div>
 <div id="flat-note" hidden><p>Motion is turned off on your device, so this is the still version.</p><button class="clay" type="button">Turn the 3D on</button></div>

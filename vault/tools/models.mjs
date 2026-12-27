@@ -8,7 +8,8 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 import { retouch } from './retouch.mjs';
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { deflateRawSync } from 'node:zlib';
 
 const src = process.argv[2];
 const only = process.argv[3];
@@ -45,6 +46,28 @@ function packSpheres(pos, idx, count = 9) {
   return out.map(([p, r]) => [p.x, p.y, p.z, r].map((v) => +v.toFixed(4)));
 }
 
+const FULL = { hand: 13000, sneaker: 15000, artichoke: 13000, mountain: 13000, phone: 15000 };
+
+// Compact mesh: vertices in the order triangles first use them, every channel stored as the
+// difference to the one before, bytes split into planes, then deflated and written as base64
+// text (some hosts refuse to serve .glb or .bin). src/world/load.js reverses it.
+function pack(P, N, U, I) {
+  const map = new Map(), order = [];
+  const idx = Array.from(I, (v) => { let k = map.get(v); if (k === undefined) { k = order.length; map.set(v, k); order.push(v); } return k; });
+  const nv = order.length, zig = (v) => { v = (v << 16) >> 16; return ((v << 1) ^ (v >> 15)) & 0xffff; };
+  if (nv > 65535) throw new Error('too many vertices for 16-bit indices');
+  const lo = [0, 1, 2].map((k) => Math.min(...order.map((v) => P[v * 3 + k]))), size = [0, 1, 2].map((k) => Math.max(...order.map((v) => P[v * 3 + k])) - lo[k]);
+  const chans = [0, 1, 2].map((k) => order.map((v) => Math.round(((P[v * 3 + k] - lo[k]) / size[k]) * 16383)));
+  const oct = order.map((v) => { let [x, y, z] = [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]]; const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= l; y /= l; if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)]; return [x, y].map((q) => Math.round((q * 0.5 + 0.5) * 1023)); });
+  chans.push(oct.map((q) => q[0]), oct.map((q) => q[1]));
+  if (U) for (const k of [0, 1]) chans.push(order.map((v) => Math.round(Math.min(1, Math.max(0, U[v * 2 + k])) * 4095)));
+  // indices as the distance back from the newest vertex: mostly tiny numbers
+  let top = 0; const back = idx.map((v) => { const d = top - v; if (v === top) top++; return d; });
+  const planes = [...chans.map((c) => c.map((v, i) => zig(v - (i ? c[i - 1] : 0)))), back].flatMap((c) => [Uint8Array.from(c, (v) => v & 255), Uint8Array.from(c, (v) => v >> 8)]);
+  const head = Buffer.alloc(36); [nv, idx.length, U ? 1 : 0].forEach((v, i) => head.writeUInt32LE(v, i * 4)); [...lo, ...size].forEach((v, i) => head.writeFloatLE(v, 12 + i * 4));
+  return deflateRawSync(Buffer.concat([head, ...planes]), { level: 9 }).toString('base64');
+}
+
 for (const n of names) {
   const f = `${src}/${n}.glb`;
   if (!existsSync(f)) { console.log('skip', n); continue; }
@@ -76,27 +99,19 @@ for (const n of names) {
     for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) { p.setAttribute('TEXCOORD_0', null); p.setMaterial(null); }
   const base = root.listMaterials()[0]?.getBaseColorTexture();
   if (base) console.log(n, 'retouched texels', await retouch(n, prim, base));
-  // Compact binary, written as base64 text because some hosts refuse to serve .glb/.bin files.
-  // header: u32 vertices, indices, liteIndices, hasUV, then f32 min xyz, size xyz
   await doc.transform(prune({ keepAttributes: false }));
-  const P = prim.getAttribute('POSITION').getArray(), N = prim.getAttribute('NORMAL').getArray(), U = prim.getAttribute('TEXCOORD_0')?.getArray();
-  const I = new Uint32Array(prim.getIndices().getArray()), nv = P.length / 3;
+  const P = new Float32Array(prim.getAttribute('POSITION').getArray()), N = new Float32Array(prim.getAttribute('NORMAL').getArray()), U = prim.getAttribute('TEXCOORD_0') && new Float32Array(prim.getAttribute('TEXCOORD_0').getArray());
+  const I = new Uint32Array(prim.getIndices().getArray());
   await MeshoptSimplifier.ready;
-  const [lite] = MeshoptSimplifier.simplify(I, new Float32Array(P), 3, 6000 * 3, 0.03, []);
-  const lo = [0, 1, 2].map((k) => { let m = 9; for (let i = k; i < P.length; i += 3) m = Math.min(m, P[i]); return m; });
-  const size = [0, 1, 2].map((k) => { let m = -9; for (let i = k; i < P.length; i += 3) m = Math.max(m, P[i]); return m - lo[k]; });
-  const buf = Buffer.alloc(40 + nv * 6 + nv * 4 + (U ? nv * 4 : 0) + (I.length + lite.length) * 2);
-  [nv, I.length, lite.length, U ? 1 : 0].forEach((v, i) => buf.writeUInt32LE(v, i * 4));
-  [...lo, ...size].forEach((v, i) => buf.writeFloatLE(v, 16 + i * 4));
-  let o = 40;
-  for (let i = 0; i < P.length; i++, o += 2) buf.writeUInt16LE(Math.round(((P[i] - lo[i % 3]) / size[i % 3]) * 65535), o);
-  for (let i = 0; i < nv; i++, o += 4) for (let k = 0; k < 3; k++) buf.writeInt8(Math.max(-127, Math.min(127, Math.round(N[i * 3 + k] * 127))), o + k);
-  if (U) for (let i = 0; i < U.length; i++, o += 2) buf.writeUInt16LE(Math.round(Math.min(1, Math.max(0, U[i])) * 65535), o);
-  for (const v of I) { buf.writeUInt16LE(v, o); o += 2; }
-  for (const v of lite) { buf.writeUInt16LE(v, o); o += 2; }
-  writeFileSync(`public/models/${n}.txt`, buf.toString('base64'));
-  if (base) await sharp(Buffer.from(base.getImage())).resize(1024, 1024).webp({ quality: 84 }).toFile(`public/models/${n}.webp`);
-  if (nv > 65535) throw new Error('too many vertices for 16-bit indices');
-  console.log(n, nv, 'verts', I.length / 3, 'tris', lite.length / 3, 'lite', (statSync(`public/models/${n}.txt`).size / 1024).toFixed(0) + 'KB');
+  // full for desktop, small for phones
+  const note = [['', FULL[n] ?? 12000, 76, 1024], ['.s', 5200, 72, 512]].map(([tag, tris]) => {
+    const w = U ? 5 : 3, A = new Float32Array((P.length / 3) * w);
+    for (let i = 0; i < P.length / 3; i++) { for (let k = 0; k < 3; k++) A[i * w + k] = N[i * 3 + k]; if (U) { A[i * w + 3] = U[i * 2]; A[i * w + 4] = U[i * 2 + 1]; } }
+    const [idx] = MeshoptSimplifier.simplifyWithAttributes(I, P, 3, A, w, U ? [0.35, 0.35, 0.35, 1.5, 1.5] : [0.35, 0.35, 0.35], null, tris * 3, 0.05, []);
+    const text = pack(P, N, U, idx); writeFileSync(`public/models/${n}${tag}.txt`, text);
+    return `${idx.length / 3} tris ${(text.length / 1024).toFixed(0)}KB`;
+  });
+  if (base) for (const [tag, size, q] of [['', 1024, 74], ['.s', 512, 72]]) await sharp(Buffer.from(base.getImage())).resize(size, size).webp({ quality: q, effort: 6 }).toFile(`public/models/${n}${tag}.webp`);
+  console.log(n, note.join(' | '));
 }
 writeFileSync(file, JSON.stringify(colliders));

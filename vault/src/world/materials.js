@@ -50,31 +50,30 @@ export const metal = (color, roughness = 0.28, env = null, envI = 1) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness: 1, envMap: env, envMapIntensity: envI });
 export const glow = (color, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), toneMapped: false });
 
-// Two studio light rigs baked into reflection maps: a white room and a dark one with strip lights.
+// Studio light rigs baked into reflection maps, each one only when a room first asks for it.
 export function studios(renderer) {
-  const pm = new THREE.PMREMGenerator(renderer);
   const rig = (bg, panels) => {
-    const s = new THREE.Scene();
+    const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(), was = renderer.getRenderTarget();
     s.background = new THREE.Color(bg);
     for (const [c, k, w, h, x, y, z] of panels) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
       m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
     }
     const t = pm.fromScene(s, 0.035).texture;
-    s.traverse((o) => o.geometry?.dispose());
+    s.traverse((o) => o.geometry?.dispose()); pm.dispose(); renderer.setRenderTarget(was);
     return t;
   };
-  const white = rig('#b9bfcd', [
+  const white = () => rig('#b9bfcd', [
     ['#ffffff', 5, 7, 5, -5, 7, 5], ['#ffffff', 2.2, 5, 8, 8, 2, 3], ['#ffffff', 1.4, 14, 5, 0, 9, -5],
     ['#86b0ff', 0.9, 6, 6, -8, -1, -4], ['#30343f', 1, 16, 16, 0, -8, 0],
   ]);
-  const dark = rig('#05060a', [
+  const dark = () => rig('#05060a', [
     ['#ffffff', 9, 1.1, 9, -6, 4, 4], ['#ffffff', 7, 8, 1.1, 2, 8, 3], ['#3f63ff', 7, 1.6, 9, 8, 1, 2],
     ['#ffffff', 1.4, 5, 5, 0, 3, 10], ['#2b49ff', 2.5, 12, 1.5, 0, -7, 3],
   ]);
-  const blue = rig('#12399e', [
+  const blue = () => rig('#12399e', [
     ['#ffffff', 7, 6, 5, -4, 8, 4], ['#ffffff', 2.6, 4, 7, 8, 3, 4], ['#4f95ff', 1.6, 10, 8, 0, 0, -9], ['#0a2060', 1, 14, 14, 0, -9, 0],
   ]);
-  pm.dispose();
-  return { white, dark, blue };
+  const made = {}, once = (k, f) => (made[k] ??= f());
+  return { get white() { return once('white', white); }, get dark() { return once('dark', dark); }, get blue() { return once('blue', blue); } };
 }

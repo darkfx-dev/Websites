@@ -7,6 +7,8 @@ import { RoundedBoxGeometry, gearShape, puffy, shadow, turned } from './shapes.j
 import { cursor, ghost, mesh, model } from './objects.js';
 import { clamp, damp, inv, lerp, outBack, smooth, step } from '../util.js';
 
+const settle = (x) => 1 - (1 - x) ** 3;
+
 export const DOOR = { y: 3.2, r: 2.6 };
 
 export function createDoor(ctx) {
@@ -22,7 +24,7 @@ export function createDoor(ctx) {
   for (const [r, h, w] of [[3.72, 0.1, 0.17], [4.5, 0.075, 0.12], [5.35, 0.055, 0.09]])
     g.add(mesh(turned([[r - w, -0.02], [r - w, h], [r + w, h], [r + w, -0.02]], { r: h * 0.9, seg: 160, n: 8 }), plaster, 0, DOOR.y, 0));
 
-  const text = new TextGeometry('DarkFX', { font: new Font(sign), size: 1.9, depth: 0.2, curveSegments: 14, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.045, bevelOffset: -0.02, bevelSegments: 7 });
+  const text = new TextGeometry('DarkFX', { font: new Font(sign), size: 1.9, depth: 0.2, curveSegments: ctx.low ? 7 : 14, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.045, bevelOffset: -0.02, bevelSegments: ctx.low ? 3 : 7 });
   text.computeBoundingBox();
   const tw = text.boundingBox.max.x - text.boundingBox.min.x;
   text.translate(-text.boundingBox.min.x - tw / 2, 0, 0);
@@ -89,7 +91,7 @@ export function createDoor(ctx) {
     { o: cursor(W, 1.05, C.white, C.cobalt), at: [-8.35, 6.6, 0.9], small: [-2.9, 3.35, 1.3], rot: [-0.1, 0.35, 0.05], r: 0.55 },
   ];
   floaters.forEach((f, i) => {
-    g.add(f.o); f.home = new THREE.Vector3(...f.at); f.o.position.copy(f.home); f.o.rotation.set(...f.rot);
+    g.add(f.o); f.tall = new THREE.Vector3(...f.small); f.home = new THREE.Vector3(...f.at); f.o.position.copy(f.home); f.o.rotation.set(...f.rot);
     ctx.drag.add({ zone: 0, obj: f.o, r: f.r, mode: 'throw', home: f.home, rest: new THREE.Euler(...f.rot), bob: i * 1.7, active: () => ctx.t < 0.5 });
   });
 
@@ -117,17 +119,17 @@ export function createDoor(ctx) {
     },
     update(t, dt, time) {
       const p = clamp(t), port = ctx.portrait;
-      letters.scale.set(sign_.s, sign_.s, 1); letters.position.set(sign_.x, lerp(4.35, 7.2, port), -0.01);
+      letters.scale.set(sign_.s, sign_.s, 1); letters.position.set(sign_.x, lerp(4.35, 7.2, port), lerp(-0.3, -0.01, settle(inv(0.5, 1.5, ctx.intro)))); // the name presses out of the wall
       floaters.forEach((f, i) => {
         const k = step(0.2, 0.55, p), side = Math.sign(f.at[0]);
-        floatOut.set(f.at[0], f.at[1], f.at[2]).lerp(new THREE.Vector3(...f.small), port);
+        floatOut.fromArray(f.at).lerp(f.tall, port); const pop = inv(0.6 + i * 0.13, 1.35 + i * 0.13, ctx.intro); f.o.scale.setScalar(Math.max(0.001, outBack(pop, 2.1)));
         f.home.copy(floatOut); f.home.x += side * k * 9; f.home.y += k * (i % 2 ? -1 : 2.5);
-        f.o.visible = k < 0.98;
+        f.o.visible = k < 0.98 && pop > 0;
       });
       vel = damp(vel, 0, 3.2, dt); if (!ctx.drag.busy) manual = damp(manual, 0, 1.4, dt);
       turn += vel * dt * 0.6;
       const spin = smooth(inv(0.1, 0.36, p));
-      wheel.rotation.z = -spin * Math.PI * 3.2 + turn + manual; gear.rotation.z = -wheel.rotation.z * 0.5;
+      wheel.rotation.z = -spin * Math.PI * 3.2 + turn + manual + (1 - settle(settle(inv(0.2, 2.4, ctx.intro)))) * Math.PI * 1.5; gear.rotation.z = -wheel.rotation.z * 0.5;
       pinions.forEach((q) => { q.rotation.z = wheel.rotation.z * 1.9; });
       const pull = smooth(inv(0.16, 0.34, p));
       bolts.forEach((b, i) => { b.position.y = lerp(0.12, -0.36, smooth(clamp(pull * 1.5 - (i / N) * 0.5))); });
@@ -137,7 +139,8 @@ export function createDoor(ctx) {
       // hand: rests, ducks out of the door's way, comes back and throws
       const duck = step(0.24, 0.36, p) * (1 - step(0.52, 0.62, p)), throwK = inv(0.655, 0.7, p), after = step(0.74, 0.86, p);
       const hx = lerp(-2.15, -1.25, port), hy = lerp(1.55, 1.35, port);
-      hand.position.set(hx - after * 2.5, hy - duck * 3.4 + Math.sin(time * 1.1) * 0.05 * (1 - p) + outBack(throwK) * 0.5 - 0.25 * step(0.61, 0.655, p) * (1 - throwK) - after * 3, 4.5);
+      const up = 1 - outBack(inv(0, 0.85, ctx.intro), 1.1);
+      hand.position.set(hx - after * 2.5, hy - up * 3 - duck * 3.4 + Math.sin(time * 1.1) * 0.05 * (1 - p) + outBack(throwK) * 0.5 - 0.25 * step(0.61, 0.655, p) * (1 - throwK) - after * 3, 4.5);
       hand.rotation.set(-0.62, 0.1, -0.06 + 0.16 * step(0.61, 0.655, p) * (1 - throwK) - throwK * 0.34 + Math.sin(time * 0.9) * 0.02);
     },
   };

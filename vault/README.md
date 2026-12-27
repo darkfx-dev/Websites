@@ -17,11 +17,16 @@ Everything you would normally edit is in `src/content.js`.
 
 ## Where things are
 
+- `src/timing.js`: where every box and stop sits on the timeline, and how scroll maps to it
 - `src/layout.js`: positions and the camera path for the whole scroll
-- `src/world/`: one file per zone (door, corridor, shaft, pit, finale)
-- `src/glass.js`: the liquid glass shader. Any element with `data-glass` gets it
-- `src/drag.js`: grabbing, throwing and spinning
-- `tools/models.mjs`: turns raw Meshy GLBs into the packed files in `public/models`
+- `src/framing.js`: how upright screens zoom so the object fits between the top bar and the sheet
+- `src/world/`: one file per room (door, corridor, shaft, pit, finale). Only the door is built before the page opens. The rest are generators that build a piece per frame in the background
+- `src/dom.js` and `src/ui.js`: the text panels, the phone sheet and dock, the arrows and swipes
+- `src/glass.js`: the liquid glass shader, plus the round opening used between rooms. Any element with `data-glass` gets it
+- `src/drag.js`: grabbing, throwing and spinning. On touch, sideways turns an object and up or down scrolls
+- `tools/models.mjs`: packs raw Meshy GLBs into `public/models`. Each model comes out twice, full size and `.s` for phones
+
+The phone layout is one block in `src/style.css`, under `@media (max-aspect-ratio: 1/1)`. It is not the desktop layout squeezed down, so change both when you add a panel.
 
 ## Handy URLs
 

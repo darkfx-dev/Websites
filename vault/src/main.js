@@ -1,4 +1,4 @@
-import { buildDom } from './ui.js';
+import { buildDom, clearDom } from './dom.js';
 import { reduced } from './util.js';
 
 const q = new URLSearchParams(location.search);
@@ -27,15 +27,13 @@ function goFlat(note) {
   undo = () => {
     off.abort(); im.remove(); n.hidden = true; document.body.classList.remove('flat'); scrollTo(0, 0);
     for (const s in was) $(s).textContent = was[s];
-    $('#loader').classList.remove('done'); empty();
+    $('#loader').classList.remove('done'); clearDom();
   };
 }
 
-const empty = () => ['cards', 'steps', 'ways'].forEach((id) => { document.getElementById(id).textContent = ''; });
-
 function start3d() {
-  buildDom(false);
-  import('./app.js').then((m) => m.start(q)).catch((e) => { console.error(e); empty(); buildDom(true); goFlat(false); });
+  window.vaultBoot.go(); buildDom(false);
+  import('./app.js').then((m) => m.start(q)).catch((e) => { console.error(e); clearDom(); buildDom(true); goFlat(false); });
 }
 
 if (q.has('flat') || !canGL || (reduced && !q.has('motion'))) { buildDom(true); goFlat(canGL && reduced); }

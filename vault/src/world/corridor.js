@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { C, clay, glow, metal } from './materials.js';
 import { RoundedBoxGeometry, puffy, roundRect, shadow, turned } from './shapes.js';
-import { cursor, ghost, glassPiece, mesh, model } from './objects.js';
+import { bundles, cursor, ghost, glassPiece, mesh, model } from './objects.js';
 import { BAYS, BAY_Y, END_X, WALL_Z, bayT, bayX, railCurve } from '../layout.js';
 import { projects } from '../content.js';
 import { clamp, damp, inv, lerp, outBack, smooth, step } from '../util.js';
@@ -16,7 +16,8 @@ function numberPlate(n) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createCorridor(ctx) {
+// Rooms are generators: every `yield` lets the page draw a frame before the next piece is built.
+export function* createCorridor(ctx) {
   const { env, low } = ctx, g = new THREE.Group(), D = env.dark, rnd = mulberry(11);
   const chrome = metal('#dfe5f0', 0.18, D, 1.1), steel = metal('#4a5164', 0.3, D, 1.35), dark = metal('#2b303d', 0.36, D, 1.35);
   const back = new THREE.MeshStandardMaterial({ color: '#07080c', roughness: 0.9 });
@@ -33,18 +34,16 @@ export function createCorridor(ctx) {
     for (let i = 0; i < BAYS; i++) if (Math.abs(x - bayX(i)) < 2.05 && Math.abs(y - BAY_Y) < 1.95) free = false;
     if (free) cells.push([x, y]);
   }
-  const box = new THREE.InstancedMesh(new RoundedBoxGeometry(cw - 0.05, ch - 0.05, 0.36, low ? 2 : 3, 0.045), new THREE.MeshStandardMaterial({ roughness: 0.36, metalness: 0.55, envMap: D, envMapIntensity: 1.5 }), cells.length);
-  const lock = new THREE.InstancedMesh(turned([[0.075, 0], [0.075, 0.035], [0.05, 0.05], [0, 0.05]], { r: 0.012, seg: 20, n: 2 }), chrome, cells.length);
-  const slot = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.09, 0.012), new THREE.MeshStandardMaterial({ color: '#cfd6e4', roughness: 0.6 }), cells.length);
   const M = new THREE.Matrix4(), Cc = new THREE.Color(), pal = ['#272b38', '#2f3443', '#212530', '#353b4c'];
-  cells.forEach(([x, y], i) => {
-    const k = rnd(), out = k > 0.93 ? 0.2 : k > 0.85 ? 0.08 : 0;
-    box.setMatrixAt(i, M.makeTranslation(x, y, WALL_Z - 0.18 + out));
-    box.setColorAt(i, Cc.set(k > 0.955 ? C.cobalt : k < 0.02 ? '#dfe4ee' : pal[(rnd() * 4) | 0]));
-    lock.setMatrixAt(i, M.makeTranslation(x + 0.27, y, WALL_Z + out));
-    slot.setMatrixAt(i, M.makeTranslation(x - 0.16, y + 0.05, WALL_Z + 0.004 + out));
-  });
-  g.add(box, lock, slot);
+  cells.forEach((c) => { const k = rnd(); c.push(k > 0.93 ? 0.2 : k > 0.85 ? 0.08 : 0, k > 0.955 ? C.cobalt : k < 0.02 ? '#dfe4ee' : pal[(rnd() * 4) | 0]); });
+  const stretch = ([x]) => Math.floor(x / 3.8);
+  g.add(
+    bundles(new RoundedBoxGeometry(cw - 0.05, ch - 0.05, 0.36, low ? 2 : 3, 0.045), new THREE.MeshStandardMaterial({ roughness: 0.36, metalness: 0.55, envMap: D, envMapIntensity: 1.5 }), cells, stretch, (m, i, [x, y, out, col]) => { m.setMatrixAt(i, M.makeTranslation(x, y, WALL_Z - 0.18 + out)); m.setColorAt(i, Cc.set(col)); }),
+    bundles(new THREE.CylinderGeometry(0.052, 0.076, 0.05, low ? 10 : 18).rotateX(Math.PI / 2), chrome, cells, stretch, (m, i, [x, y, out]) => m.setMatrixAt(i, M.makeTranslation(x + 0.27, y, WALL_Z + 0.025 + out))),
+    bundles(new THREE.PlaneGeometry(0.26, 0.09), new THREE.MeshStandardMaterial({ color: '#cfd6e4', roughness: 0.6 }), cells, stretch, (m, i, [x, y, out]) => m.setMatrixAt(i, M.makeTranslation(x - 0.16, y + 0.05, WALL_Z + 0.008 + out))),
+  );
+
+  yield;
 
   // The six that open.
   const maker = {
@@ -54,7 +53,9 @@ export function createCorridor(ctx) {
   };
   const frameG = (() => { const s = roundRect(3.7, 3.7, 0.42); s.holes.push(roundRect(3.1, 3.1, 0.3)); return puffy(s, 0.16, 0.05, { seg: 4 }); })();
   const doorG = puffy(roundRect(2.98, 2.98, 0.27), 0.14, 0.05, { size: 0.03, seg: 4 }), insetG = puffy(roundRect(2.3, 2.3, 0.2), 0.03, 0.03, { seg: 3 });
-  const bays = projects.map((p, i) => {
+  yield;
+  const bays = [];
+  for (const [i, p] of projects.entries()) {
     const b = new THREE.Group(); b.position.set(bayX(i), BAY_Y, WALL_Z); g.add(b);
     const blue = p.niche === 'cobalt', inner = clay(blue ? C.cobalt : '#dfe4ee', { env: env.white, envI: blue ? 0.8 : 0.62, coat: 0.1, rim: 0.05 });
     b.add(mesh(frameG, steel, 0, 0, -0.02));
@@ -80,8 +81,9 @@ export function createCorridor(ctx) {
     const st = { yaw: 0, vy: 0, pitch: 0, vp: 0 };
     ctx.drag.add({ zone: 1, obj: spinner, r: 1.15, mode: 'spin', spin: st, active: () => Math.abs(ctx.t - bayT(i)) < 0.06 });
     shadow(hinge); shadow(tray); if (p.object === 'glass') obj.traverse((m) => { if (m.material?.transmission) m.castShadow = false; });
-    return { b, hinge, dial, tray, spinner, st, seed: i };
-  });
+    bays.push({ b, hinge, dial, tray, spinner, st });
+    yield;
+  }
 
   // Rail the marble runs on, with little posts.
   const tube = (off) => {
@@ -95,6 +97,7 @@ export function createCorridor(ctx) {
   for (let i = 0; i < 24; i++) { const p = railCurve.getPointAt(0.008 + (i / 23) * 0.8); post.setMatrixAt(i, M.makeTranslation(p.x, p.y - 0.83, p.z)); tie.setMatrixAt(i, M.makeTranslation(p.x, p.y - 0.35, p.z)); }
   g.add(post, tie);
 
+  yield;
   // Pillars close to the camera give the sideways move its depth.
   for (let i = 0; i <= BAYS; i++) {
     const x = bayX(0) - 3.8 + i * 7.6;

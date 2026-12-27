@@ -7,7 +7,7 @@ import { cursor, ghost, mesh, model, prims, star } from './objects.js';
 import { PIT, S, pitDir } from '../layout.js';
 import { clamp, inv, lerp, step } from '../util.js';
 
-export function createPit(ctx) {
+export function* createPit(ctx) {
   const { env, low } = ctx, g = new THREE.Group(), W = env.white;
   g.position.set(S.x, PIT.floor, S.z); g.rotation.y = Math.atan2(pitDir.x, pitDir.z); // local +z faces the camera
   const plaster = clay('#dfe4ed', { env: W, envI: 0.62, coat: 0, roughness: 0.85, rim: 0.03 });
@@ -25,6 +25,7 @@ export function createPit(ctx) {
   g.add(mesh(new THREE.TorusGeometry(PIT.hole - 0.3, 0.15, 20, 96).rotateX(Math.PI / 2), cob, 0, 6.3, 0));
   g.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = o !== tube && o !== lid && o.material !== wall; } });
 
+  yield;
   /* physics */
   const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -16, 0) });
   world.broadphase = new CANNON.SAPBroadphase(world); world.allowSleep = true; world.solver.iterations = 8;
@@ -50,18 +51,20 @@ export function createPit(ctx) {
   const make = (k, s, c) => {
     if (k === 'ghost') return ghost(W, s); if (k === 'cursor') return cursor(W, s);
     const o = new THREE.Group();
-    if (colliders[k]) { o.add(model(ctx, k, { env: W, size: s, lite: true, color: '#3558ff' })); return o; }
+    if (colliders[k]) { o.add(model(ctx, k, { env: W, size: s, color: '#3558ff' })); return o; }
     const m = k === 'star' ? star(W, c) : prims[k](W, c); m.scale.setScalar(s); o.add(m); return shadow(o);
   };
-  const things = kinds.map(([k, s, c], i) => {
+  const things = [];
+  for (const [i, [k, s, c]] of kinds.entries()) {
+    if (i % 4 === 3) yield;
     const o = make(k, s, c), body = new CANNON.Body({ mass: 0.6 + s, material: mat, linearDamping: 0.08, angularDamping: 0.22, allowSleep: true, sleepSpeedLimit: 0.16, sleepTimeLimit: 0.7 });
     const parts = k === 'cube' ? null : (colliders[k] ?? collide[k]).map((q) => q.map((v) => v * s));
     if (parts) parts.forEach(([x, y, z, r]) => body.addShape(new CANNON.Sphere(r), new CANNON.Vec3(x, y, z)));
     else { const h = 0.4 * s; body.addShape(new CANNON.Box(new CANNON.Vec3(h, h, h))); }
     g.add(o); o.visible = false; body.sleep();
     if (i < 8) body.addEventListener('collide', (e) => { const v = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (v > 2.2) ctx.sound?.thud(clamp(v / 14)); });
-    return { o, body, parts: parts ?? [[0, 0, 0, 0.52 * s]], s, live: false };
-  });
+    things.push({ o, body, parts: parts ?? [[0, 0, 0, 0.52 * s]], s, live: false });
+  }
   let dish = PIT.dish, queue = 0, next = 0, held = null;
   const spawn = (th, y = 7.5) => {
     const a = Math.random() * Math.PI * 2, r = lerp(PIT.hole + 1.6, dish - 1.5, Math.random());

@@ -17,7 +17,7 @@ export function createFinale(ctx) {
   g.add(mesh(new THREE.TorusGeometry(PIT.hole, 0.06, 12, 96).rotateX(Math.PI / 2), glow('#ffffff', 3.2), 0, H - 0.5, 0));
 
   // Rounded columns around the back wall catch the edge light.
-  const cols = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.62, H - 1.5, 8, 24), metal('#191c26', 0.35, D, 1), 40), M = new THREE.Matrix4();
+  const cols = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.62, H - 1.5, 3, ctx.low ? 14 : 24), metal('#191c26', 0.35, D, 1), 40), M = new THREE.Matrix4();
   for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; cols.setMatrixAt(i, M.makeTranslation(Math.cos(a) * 15.2, H / 2, Math.sin(a) * 15.2)); }
   g.add(cols);
 

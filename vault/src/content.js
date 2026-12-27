@@ -55,5 +55,3 @@ export const stations = [
   { id: 'build', light: 'Then it gets', bold: 'built.', text: 'three.js, GLSL and hand-written front end. One canvas, no video, and a plain page underneath for browsers without WebGL.' },
 ];
 
-// File sizes drive the loading percentage.
-export const models = ['hand', 'sneaker', 'mountain', 'artichoke', 'phone'];

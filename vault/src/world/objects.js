@@ -5,10 +5,18 @@ import { RoundedBoxGeometry, gearShape, puffy, roundRect, shadow, turned } from 
 
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
 
+// Instances sorted into bundles by `key`, so a bundle that is off screen costs nothing.
+export function bundles(geo, mat, items, key, place, grow = 0) {
+  const by = new Map(), g = new THREE.Group();
+  items.forEach((it, i) => { const k = key(it); by.has(k) || by.set(k, []); by.get(k).push([it, i]); });
+  for (const set of by.values()) { const m = new THREE.InstancedMesh(geo, mat, set.length); set.forEach(([it, i], j) => place(m, j, it, i)); m.computeBoundingSphere(); m.boundingSphere.radius += grow; g.add(m); }
+  return g;
+}
+
 // A model from Meshy, dressed in the site's clay. Longest side = size.
-export function model(ctx, name, { env, size = 1, lite = false, color = '#ffffff', envI = 1 } = {}) {
+export function model(ctx, name, { env, size = 1, color = '#ffffff', envI = 1 } = {}) {
   const a = ctx.assets[name];
-  const m = mesh(lite || ctx.low ? a.lite : a.full, clay(a.map ? '#ffffff' : color, { env, envI, map: a.map, rim: 0.12, coat: 0.3 }));
+  const m = mesh(a.geo, clay(a.map ? '#ffffff' : color, { env, envI, map: a.map, rim: 0.12, coat: 0.3 }));
   m.scale.setScalar(size);
   const g = new THREE.Group();
   g.add(m);
@@ -67,7 +75,9 @@ export function glassPiece(ctx, env, size = 1) {
   const real = !ctx.low;
   const glass = new THREE.MeshPhysicalMaterial(real
     ? { color: '#ffffff', roughness: 0.04, metalness: 0, transmission: 1, thickness: 0.55, ior: 1.42, dispersion: 4, attenuationColor: '#8fb0ff', attenuationDistance: 2.6, envMap: env, envMapIntensity: 1.1, clearcoat: 1, clearcoatRoughness: 0.03 }
-    : { color: '#cfdcff', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.34, envMap: env, envMapIntensity: 1.6, clearcoat: 1 });
+    : { color: '#e4ecff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2, envMap: env, envMapIntensity: 1.7, clearcoat: 1, clearcoatRoughness: 0.03 });
+  // phones: no refraction pass, so let the edges turn solid and bright the way thick glass does
+  if (!real) glass.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),1.7); outgoingLight+=vec3(.55,.7,1.)*fr*.75; diffuseColor.a=mix(.13,.96,fr);\n#include <opaque_fragment>'); };
   const slab = mesh(puffy(roundRect(0.92, 0.5, 0.249), 0.05, 0.1, { size: 0.09, offset: -0.09, seg: 14, curve: 40 }), glass, 0, 0, 0.12);
   slab.geometry.computeVertexNormals();
   const drop = mesh(new THREE.SphereGeometry(0.17, 48, 32), glass, 0.36, 0.33, 0.2); drop.scale.z = 0.7;
