@@ -1,0 +1,32 @@
+{
+  "name": "darkfx-vault",
+  "version": "1.0.0",
+  "description": "DarkFX portfolio: a scroll-driven 3D vault",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "models": "node tools/models.mjs",
+    "font": "node tools/font.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/host-grotesk": "^6.0.0",
+    "cannon-es": "^0.20.0",
+    "lenis": "^1.3.27",
+    "n8ao": "^2.1.2",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "opentype.js": "^1.3.4",
+    "sharp": "^0.35.6",
+    "three-mesh-bvh": "^0.9.18",
+    "vite": "^8.4.6",
+    "wawoff2": "^2.0.1"
+  },
+  "private": true,
+  "type": "module"
+}
